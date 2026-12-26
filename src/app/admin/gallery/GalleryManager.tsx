@@ -137,6 +137,42 @@ export default function GalleryManager({
   const [editSortOrder, setEditSortOrder] = useState('0')
   const [editIsActive, setEditIsActive] = useState(true)
 
+  // Direct Package Cover Upload state
+  const [uploadingPkgCode, setUploadingPkgCode] = useState<string | null>(null)
+
+  async function handleDirectCoverUpload(
+    pkgCode: string,
+    categoryId: string,
+    label: string,
+    file: File | undefined
+  ) {
+    if (!file) return
+    setUploadingPkgCode(pkgCode)
+    setFeedback(null)
+    try {
+      const processed = await resizeAndConvertImage(file)
+      const fd = new FormData()
+      fd.append('category_id', categoryId)
+      fd.append('title', `${label} Cover`)
+      fd.append('caption', 'Session package cover image')
+      fd.append('files', processed)
+      const res = await uploadGalleryPhotos(fd)
+      if (!res.success) {
+        setFeedback({ type: 'error', text: res.error })
+        return
+      }
+      setFeedback({ type: 'success', text: `Uploaded cover for ${label}.` })
+      router.refresh()
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Failed to upload cover.',
+      })
+    } finally {
+      setUploadingPkgCode(null)
+    }
+  }
+
   // Bulk Uploader state
   const [uploadCategoryId, setUploadCategoryId] = useState(
     categories[0]?.id ?? ''
@@ -400,8 +436,8 @@ export default function GalleryManager({
           role="alert"
           className={`rounded-xl border px-4 py-3 text-sm ${
             feedback.type === 'success'
-              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-              : 'border-red-500/30 bg-red-500/10 text-red-300'
+              ? 'border-[#34D399]/30 bg-[#34D399]/10 text-[#34D399]'
+              : 'border-[#FB7185]/30 bg-[#FB7185]/10 text-[#FB7185]'
           }`}
         >
           {feedback.text}
@@ -410,7 +446,7 @@ export default function GalleryManager({
 
       {/* Top Action Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="text-sm text-stone-600 dark:text-neutral-400">
+        <p className="text-sm text-[#9E9EA8]">
           {categories.length}{' '}
           {categories.length === 1 ? 'category' : 'categories'} &bull;{' '}
           {photos.length} {photos.length === 1 ? 'photo' : 'photos'}
@@ -418,7 +454,7 @@ export default function GalleryManager({
         <button
           type="button"
           onClick={() => setShowCategoriesPanel((prev) => !prev)}
-          className="rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-400/20 transition-colors cursor-pointer"
+          className="rounded-xl border border-[#D4AF37]/50 bg-[#D4AF37]/10 px-4 py-2 text-xs font-semibold text-amber-300 hover:bg-[#D4AF37]/20 transition-colors cursor-pointer"
         >
           {showCategoriesPanel
             ? 'Hide Categories Manager'
@@ -426,14 +462,123 @@ export default function GalleryManager({
         </button>
       </div>
 
+      {/* Session Package Covers (4-Card Strip) */}
+      <section
+        aria-label="Session Package Covers"
+        className="rounded-2xl border border-[#2A2A32] bg-[#1C1C21] p-5 lg:p-6 space-y-4"
+      >
+        <div>
+          <h2 className="text-lg font-semibold tracking-tight text-[#EAE6DF]">
+            Session Package Covers
+          </h2>
+          <p className="mt-0.5 text-xs text-[#9E9EA8]">
+            Select or replace the photos displayed on the landing page Session
+            Packages cards.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {[
+            { code: '01 · CONVOCATION', label: 'Graduation Shoot', match: 'graduation' },
+            { code: '02 · LIVE & GALA', label: 'Event Coverage', match: 'event' },
+            { code: '03 · CELEBRATION', label: 'Birthday Shoots', match: 'birthday' },
+            { code: '04 · EDITORIAL', label: 'Portrait Sessions', match: 'portrait' },
+          ].map((pkg) => {
+            const matchedCat = categories.find(
+              (c) =>
+                c.slug.toLowerCase().includes(pkg.match) ||
+                c.name.toLowerCase().includes(pkg.match)
+            )
+            const coverPhoto = matchedCat
+              ? photos.find(
+                  (p) => p.category_id === matchedCat.id && p.is_cover
+                ) ?? photos.find((p) => p.category_id === matchedCat.id)
+              : undefined
+
+            return (
+              <div
+                key={pkg.code}
+                className="flex items-center gap-3 rounded-xl border border-[#2A2A32] bg-[#141416] p-3"
+              >
+                {coverPhoto ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={coverPhoto.image_url}
+                    alt={pkg.label}
+                    className="h-14 w-16 shrink-0 rounded-lg border border-[#2A2A32] object-cover"
+                  />
+                ) : (
+                  <div className="flex h-14 w-16 shrink-0 items-center justify-center rounded-lg border border-dashed border-[#2A2A32] bg-[#1C1C21] text-[10px] font-mono text-[#9E9EA8]">
+                    No cover
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-mono text-[10px] uppercase tracking-wider text-[#D4AF37]">
+                    {pkg.code}
+                  </p>
+                  <p className="truncate text-sm font-semibold text-[#EAE6DF]">
+                    {pkg.label}
+                  </p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={uploadingPkgCode === pkg.code}
+                      onClick={() => {
+                        if (matchedCat) setUploadCategoryId(matchedCat.id)
+                      }}
+                      className="inline-flex items-center rounded-md border border-[#2A2A32] bg-[#1C1C21] px-2.5 py-1 text-[11px] font-medium text-[#EAE6DF] hover:border-[#D4AF37]/60 hover:text-[#E5B94C] transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/70"
+                    >
+                      {coverPhoto ? 'Change Image' : 'Select Image'}
+                    </button>
+                    {matchedCat && (
+                      <label
+                        aria-label={`Upload cover image for ${pkg.label}`}
+                        className={`inline-flex items-center gap-1 rounded-md border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-2.5 py-1 text-[11px] font-medium text-[#E5B94C] hover:bg-[#D4AF37]/20 transition-colors cursor-pointer focus-within:ring-2 focus-within:ring-[#D4AF37]/70 ${
+                          uploadingPkgCode === pkg.code ? 'opacity-60 pointer-events-none' : ''
+                        }`}
+                      >
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          className="sr-only"
+                          disabled={uploadingPkgCode === pkg.code}
+                          onChange={(e) => {
+                            const f = e.target.files?.[0]
+                            e.target.value = ''
+                            void handleDirectCoverUpload(
+                              pkg.code,
+                              matchedCat.id,
+                              pkg.label,
+                              f
+                            )
+                          }}
+                        />
+                        {uploadingPkgCode === pkg.code ? (
+                          <span className="h-3 w-3 rounded-full border-2 border-[#D4AF37] border-t-transparent motion-safe:animate-spin" />
+                        ) : null}
+                        <span>
+                          {uploadingPkgCode === pkg.code
+                            ? 'Uploading...'
+                            : 'Upload Cover'}
+                        </span>
+                      </label>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </section>
+
       {/* Manage Categories Panel */}
       {showCategoriesPanel && (
-        <section className="rounded-2xl border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 p-6 space-y-6">
+        <section className="rounded-2xl border border-[#2A2A32] bg-[#1C1C21] p-6 space-y-6">
           <div>
-            <h3 className="text-base font-semibold text-stone-900 dark:text-neutral-100">
+            <h3 className="text-base font-semibold text-[#EAE6DF]">
               Shoot Categories
             </h3>
-            <p className="mt-1 text-xs text-stone-600 dark:text-neutral-400">
+            <p className="mt-1 text-xs text-[#9E9EA8]">
               Categories appear dynamically on the homepage, in public /gallery
               tabs, and in the uploader below.
             </p>
@@ -441,12 +586,12 @@ export default function GalleryManager({
 
           <form
             onSubmit={handleCreateCategory}
-            className="grid gap-4 sm:grid-cols-12 rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-100 dark:bg-neutral-950/60 p-4"
+            className="grid gap-4 sm:grid-cols-12 rounded-xl border border-[#2A2A32] bg-stone-100 dark:bg-neutral-950/60 p-4"
           >
             <div className="sm:col-span-3">
               <label
                 htmlFor="new_cat_name"
-                className="block text-[11px] uppercase tracking-wider text-stone-600 dark:text-neutral-400 mb-1"
+                className="block text-[11px] uppercase tracking-wider text-[#9E9EA8] mb-1"
               >
                 Category Label *
               </label>
@@ -457,13 +602,13 @@ export default function GalleryManager({
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="e.g. Weddings"
-                className="w-full rounded-lg border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 px-3 py-2 text-sm text-stone-900 dark:text-neutral-100 focus:border-amber-400/70 focus:outline-none"
+                className="w-full rounded-lg border border-[#2A2A32] bg-[#1C1C21] px-3 py-2 text-sm text-[#EAE6DF] focus:border-amber-400/70 focus:outline-none"
               />
             </div>
             <div className="sm:col-span-3">
               <label
                 htmlFor="new_cat_headline"
-                className="block text-[11px] uppercase tracking-wider text-stone-600 dark:text-neutral-400 mb-1"
+                className="block text-[11px] uppercase tracking-wider text-[#9E9EA8] mb-1"
               >
                 Card Headline *
               </label>
@@ -474,13 +619,13 @@ export default function GalleryManager({
                 value={newHeadline}
                 onChange={(e) => setNewHeadline(e.target.value)}
                 placeholder="e.g. Bridal & Homecoming"
-                className="w-full rounded-lg border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 px-3 py-2 text-sm text-stone-900 dark:text-neutral-100 focus:border-amber-400/70 focus:outline-none"
+                className="w-full rounded-lg border border-[#2A2A32] bg-[#1C1C21] px-3 py-2 text-sm text-[#EAE6DF] focus:border-amber-400/70 focus:outline-none"
               />
             </div>
             <div className="sm:col-span-4">
               <label
                 htmlFor="new_cat_desc"
-                className="block text-[11px] uppercase tracking-wider text-stone-600 dark:text-neutral-400 mb-1"
+                className="block text-[11px] uppercase tracking-wider text-[#9E9EA8] mb-1"
               >
                 Short Description
               </label>
@@ -490,14 +635,14 @@ export default function GalleryManager({
                 value={newDescription}
                 onChange={(e) => setNewDescription(e.target.value)}
                 placeholder="Full-day ceremony & portrait coverage"
-                className="w-full rounded-lg border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 px-3 py-2 text-sm text-stone-900 dark:text-neutral-100 focus:border-amber-400/70 focus:outline-none"
+                className="w-full rounded-lg border border-[#2A2A32] bg-[#1C1C21] px-3 py-2 text-sm text-[#EAE6DF] focus:border-amber-400/70 focus:outline-none"
               />
             </div>
             <div className="sm:col-span-2 flex items-end gap-2">
               <div className="w-20">
                 <label
                   htmlFor="new_cat_order"
-                  className="block text-[11px] uppercase tracking-wider text-stone-600 dark:text-neutral-400 mb-1"
+                  className="block text-[11px] uppercase tracking-wider text-[#9E9EA8] mb-1"
                 >
                   Order
                 </label>
@@ -506,13 +651,13 @@ export default function GalleryManager({
                   type="number"
                   value={newSortOrder}
                   onChange={(e) => setNewSortOrder(e.target.value)}
-                  className="w-full rounded-lg border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 px-2.5 py-2 text-sm text-stone-900 dark:text-neutral-100 focus:border-amber-400/70 focus:outline-none"
+                  className="w-full rounded-lg border border-[#2A2A32] bg-[#1C1C21] px-2.5 py-2 text-sm text-[#EAE6DF] focus:border-amber-400/70 focus:outline-none"
                 />
               </div>
               <button
                 type="submit"
                 disabled={isBusy}
-                className="flex-1 rounded-lg bg-amber-400 px-3 py-2 text-xs font-semibold text-neutral-950 hover:bg-amber-300 transition-colors cursor-pointer disabled:opacity-60"
+                className="flex-1 rounded-lg bg-[#D4AF37] px-3 py-2 text-xs font-semibold text-[#141416] hover:bg-[#E5B94C] transition-colors cursor-pointer disabled:opacity-60"
               >
                 + Add
               </button>
@@ -520,7 +665,7 @@ export default function GalleryManager({
           </form>
 
           {categories.length > 0 && (
-            <div className="divide-y divide-stone-200 dark:divide-neutral-800/80 rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-100/80 dark:bg-neutral-950/40">
+            <div className="divide-y divide-[#2A2A32] rounded-xl border border-[#2A2A32] bg-stone-100/80 dark:bg-neutral-950/40">
               {categories.map((cat) => {
                 const isEditing = editingId === cat.id
                 if (isEditing) {
@@ -530,51 +675,51 @@ export default function GalleryManager({
                       className="p-4 grid gap-3 sm:grid-cols-12 items-end"
                     >
                       <div className="sm:col-span-2">
-                        <label className="block text-[10px] uppercase text-stone-500 dark:text-neutral-500 mb-1">
+                        <label className="block text-[10px] uppercase text-[#9E9EA8] mb-1">
                           Label
                         </label>
                         <input
                           type="text"
                           value={editName}
                           onChange={(e) => setEditName(e.target.value)}
-                          className="w-full rounded-lg border border-stone-300 dark:border-neutral-700 bg-neutral-900 px-2.5 py-1.5 text-xs text-stone-900 dark:text-neutral-100"
+                          className="w-full rounded-lg border border-[#2A2A32] bg-neutral-900 px-2.5 py-1.5 text-xs text-[#EAE6DF]"
                         />
                       </div>
                       <div className="sm:col-span-3">
-                        <label className="block text-[10px] uppercase text-stone-500 dark:text-neutral-500 mb-1">
+                        <label className="block text-[10px] uppercase text-[#9E9EA8] mb-1">
                           Headline
                         </label>
                         <input
                           type="text"
                           value={editHeadline}
                           onChange={(e) => setEditHeadline(e.target.value)}
-                          className="w-full rounded-lg border border-stone-300 dark:border-neutral-700 bg-neutral-900 px-2.5 py-1.5 text-xs text-stone-900 dark:text-neutral-100"
+                          className="w-full rounded-lg border border-[#2A2A32] bg-neutral-900 px-2.5 py-1.5 text-xs text-[#EAE6DF]"
                         />
                       </div>
                       <div className="sm:col-span-3">
-                        <label className="block text-[10px] uppercase text-stone-500 dark:text-neutral-500 mb-1">
+                        <label className="block text-[10px] uppercase text-[#9E9EA8] mb-1">
                           Description
                         </label>
                         <input
                           type="text"
                           value={editDescription}
                           onChange={(e) => setEditDescription(e.target.value)}
-                          className="w-full rounded-lg border border-stone-300 dark:border-neutral-700 bg-neutral-900 px-2.5 py-1.5 text-xs text-stone-900 dark:text-neutral-100"
+                          className="w-full rounded-lg border border-[#2A2A32] bg-neutral-900 px-2.5 py-1.5 text-xs text-[#EAE6DF]"
                         />
                       </div>
                       <div className="sm:col-span-1">
-                        <label className="block text-[10px] uppercase text-stone-500 dark:text-neutral-500 mb-1">
+                        <label className="block text-[10px] uppercase text-[#9E9EA8] mb-1">
                           Order
                         </label>
                         <input
                           type="number"
                           value={editSortOrder}
                           onChange={(e) => setEditSortOrder(e.target.value)}
-                          className="w-full rounded-lg border border-stone-300 dark:border-neutral-700 bg-neutral-900 px-2 py-1.5 text-xs text-stone-900 dark:text-neutral-100"
+                          className="w-full rounded-lg border border-[#2A2A32] bg-neutral-900 px-2 py-1.5 text-xs text-[#EAE6DF]"
                         />
                       </div>
                       <div className="sm:col-span-3 flex items-center justify-end gap-2">
-                        <label className="flex items-center gap-1.5 text-xs text-stone-700 dark:text-neutral-300 cursor-pointer">
+                        <label className="flex items-center gap-1.5 text-xs text-[#EAE6DF]/90 cursor-pointer">
                           <input
                             type="checkbox"
                             checked={editIsActive}
@@ -587,14 +732,14 @@ export default function GalleryManager({
                           type="button"
                           disabled={isBusy}
                           onClick={() => handleSaveCategoryEdit(cat.id)}
-                          className="rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-semibold text-neutral-950 hover:bg-amber-300 cursor-pointer"
+                          className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-semibold text-[#141416] hover:bg-[#E5B94C] cursor-pointer"
                         >
                           Save
                         </button>
                         <button
                           type="button"
                           onClick={() => setEditingId(null)}
-                          className="text-xs text-stone-600 dark:text-neutral-400 hover:text-neutral-200 cursor-pointer"
+                          className="text-xs text-[#9E9EA8] hover:text-neutral-200 cursor-pointer"
                         >
                           Cancel
                         </button>
@@ -610,31 +755,31 @@ export default function GalleryManager({
                   >
                     <div className="space-y-0.5">
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-stone-900 dark:text-neutral-100">
+                        <span className="font-semibold text-[#EAE6DF]">
                           {cat.name}
                         </span>
-                        <span className="text-stone-500 dark:text-neutral-500 font-mono">
+                        <span className="text-[#9E9EA8] font-mono">
                           /{cat.slug}
                         </span>
                         {!cat.is_active && (
-                          <span className="rounded-full bg-neutral-800 px-2 py-0.5 text-[10px] text-stone-600 dark:text-neutral-400">
+                          <span className="rounded-full bg-neutral-800 px-2 py-0.5 text-[10px] text-[#9E9EA8]">
                             Hidden
                           </span>
                         )}
                       </div>
-                      <p className="text-stone-700 dark:text-neutral-300">
+                      <p className="text-[#EAE6DF]/90">
                         {cat.headline}
                         {cat.description ? ` — ${cat.description}` : ''}
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-stone-500 dark:text-neutral-500">
+                      <span className="text-[#9E9EA8]">
                         Order: {cat.sort_order}
                       </span>
                       <button
                         type="button"
                         onClick={() => startEditingCategory(cat)}
-                        className="rounded-lg border border-stone-300 dark:border-neutral-700 px-2.5 py-1 text-stone-800 dark:text-neutral-200 hover:border-amber-400/50 hover:text-amber-300 cursor-pointer"
+                        className="rounded-lg border border-[#2A2A32] px-2.5 py-1 text-[#EAE6DF] hover:border-[#D4AF37]/60 hover:text-amber-300 cursor-pointer"
                       >
                         Edit
                       </button>
@@ -642,7 +787,7 @@ export default function GalleryManager({
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleDeleteCategory(cat.id, cat.name)}
-                        className="rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-red-300 hover:bg-red-500/20 cursor-pointer"
+                        className="rounded-lg border border-[#FB7185]/30 bg-[#FB7185]/10 px-2.5 py-1 text-[#FB7185] hover:bg-red-500/20 cursor-pointer"
                       >
                         Delete
                       </button>
@@ -656,13 +801,13 @@ export default function GalleryManager({
       )}
 
       {/* Bulk Photo Uploader */}
-      <section className="rounded-2xl border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 p-6">
+      <section className="rounded-2xl border border-[#2A2A32] bg-[#1C1C21] p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-base font-semibold text-stone-900 dark:text-neutral-100">
+            <h3 className="text-base font-semibold text-[#EAE6DF]">
               Bulk Photo Uploader
             </h3>
-            <p className="mt-1 text-xs text-stone-600 dark:text-neutral-400">
+            <p className="mt-1 text-xs text-[#9E9EA8]">
               Upload JPG, PNG, or WEBP photos — automatically resized (max
               2200px) &amp; converted to WebP before upload.
             </p>
@@ -671,7 +816,7 @@ export default function GalleryManager({
             <button
               type="button"
               onClick={() => setShowCategoriesPanel(true)}
-              className="text-xs font-medium text-amber-400 hover:text-amber-300 cursor-pointer"
+              className="text-xs font-medium text-[#D4AF37] hover:text-amber-300 cursor-pointer"
             >
               + Create a category first
             </button>
@@ -683,9 +828,9 @@ export default function GalleryManager({
             <div>
               <label
                 htmlFor="upload_category"
-                className="block text-xs font-medium uppercase tracking-wider text-stone-600 dark:text-neutral-400 mb-1.5"
+                className="block text-xs font-medium uppercase tracking-wider text-[#9E9EA8] mb-1.5"
               >
-                Category <span className="text-amber-400">*</span>
+                Category <span className="text-[#D4AF37]">*</span>
               </label>
               <select
                 id="upload_category"
@@ -694,7 +839,7 @@ export default function GalleryManager({
                 value={uploadCategoryId}
                 onChange={(e) => setUploadCategoryId(e.target.value)}
                 disabled={categories.length === 0}
-                className="w-full rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950/80 px-3.5 py-2.5 text-sm text-stone-900 dark:text-neutral-100 focus:border-amber-400/70 focus:outline-none disabled:opacity-60"
+                className="w-full rounded-xl border border-[#2A2A32] bg-[#141416] px-3.5 py-2.5 text-sm text-[#EAE6DF] focus:border-amber-400/70 focus:outline-none disabled:opacity-60"
               >
                 {categories.length === 0 ? (
                   <option value="">No categories available</option>
@@ -711,7 +856,7 @@ export default function GalleryManager({
             <div>
               <label
                 htmlFor="upload_title"
-                className="block text-xs font-medium uppercase tracking-wider text-stone-600 dark:text-neutral-400 mb-1.5"
+                className="block text-xs font-medium uppercase tracking-wider text-[#9E9EA8] mb-1.5"
               >
                 Title (optional)
               </label>
@@ -722,14 +867,14 @@ export default function GalleryManager({
                 value={uploadTitle}
                 onChange={(e) => setUploadTitle(e.target.value)}
                 placeholder="e.g. NSBM Convocation 2026"
-                className="w-full rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950/80 px-3.5 py-2.5 text-sm text-stone-900 dark:text-neutral-100 placeholder:text-neutral-500 focus:border-amber-400/70 focus:outline-none"
+                className="w-full rounded-xl border border-[#2A2A32] bg-[#141416] px-3.5 py-2.5 text-sm text-[#EAE6DF] placeholder:text-neutral-500 focus:border-amber-400/70 focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="upload_caption"
-                className="block text-xs font-medium uppercase tracking-wider text-stone-600 dark:text-neutral-400 mb-1.5"
+                className="block text-xs font-medium uppercase tracking-wider text-[#9E9EA8] mb-1.5"
               >
                 Caption (optional)
               </label>
@@ -740,12 +885,12 @@ export default function GalleryManager({
                 value={uploadCaption}
                 onChange={(e) => setUploadCaption(e.target.value)}
                 placeholder="Golden hour campus portrait"
-                className="w-full rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950/80 px-3.5 py-2.5 text-sm text-stone-900 dark:text-neutral-100 placeholder:text-neutral-500 focus:border-amber-400/70 focus:outline-none"
+                className="w-full rounded-xl border border-[#2A2A32] bg-[#141416] px-3.5 py-2.5 text-sm text-[#EAE6DF] placeholder:text-neutral-500 focus:border-amber-400/70 focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-dashed border-stone-300 dark:border-neutral-700 bg-stone-100/80 dark:bg-neutral-950/40 p-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-dashed border-[#2A2A32] bg-stone-100/80 dark:bg-neutral-950/40 p-4">
             <div className="w-full space-y-1.5">
               <input
                 id="upload_files"
@@ -762,10 +907,10 @@ export default function GalleryManager({
                   )
                   setCompressionSummary(null)
                 }}
-                className="block w-full text-xs text-stone-700 dark:text-neutral-300 file:mr-4 file:rounded-lg file:border-0 file:bg-neutral-800 file:px-3.5 file:py-2 file:text-xs file:font-medium file:text-amber-300 hover:file:bg-neutral-700 cursor-pointer"
+                className="block w-full text-xs text-[#EAE6DF]/90 file:mr-4 file:rounded-lg file:border-0 file:bg-neutral-800 file:px-3.5 file:py-2 file:text-xs file:font-medium file:text-amber-300 hover:file:bg-neutral-700 cursor-pointer"
               />
               {selectedFileCount > 0 && !uploadProgress && (
-                <p className="text-[11px] text-stone-600 dark:text-neutral-400">
+                <p className="text-[11px] text-[#9E9EA8]">
                   Selected {selectedFileCount}{' '}
                   {selectedFileCount === 1 ? 'file' : 'files'} (
                   {formatBytes(selectedTotalBytes)} original) &bull; will
@@ -778,7 +923,7 @@ export default function GalleryManager({
                 </p>
               )}
               {compressionSummary && (
-                <p className="text-[11px] font-medium text-emerald-300">
+                <p className="text-[11px] font-medium text-[#34D399]">
                   {compressionSummary}
                 </p>
               )}
@@ -786,7 +931,7 @@ export default function GalleryManager({
             <button
               type="submit"
               disabled={isBusy || categories.length === 0}
-              className="shrink-0 rounded-xl bg-amber-400 px-5 py-2.5 text-xs font-semibold text-neutral-950 hover:bg-amber-300 transition-colors cursor-pointer disabled:opacity-60"
+              className="shrink-0 rounded-xl bg-[#D4AF37] px-5 py-2.5 text-xs font-semibold text-[#141416] hover:bg-[#E5B94C] transition-colors cursor-pointer disabled:opacity-60"
             >
               {isBusy
                 ? uploadProgress || 'Uploading...'
@@ -808,8 +953,8 @@ export default function GalleryManager({
             onClick={() => setFilterCategoryId('all')}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-medium border transition-colors cursor-pointer ${
               filterCategoryId === 'all'
-                ? 'border-amber-400/40 bg-amber-400/15 text-amber-300'
-                : 'border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 text-stone-600 dark:text-neutral-400 hover:text-neutral-100'
+                ? 'border-[#D4AF37]/50 bg-[#D4AF37]/15 text-amber-300'
+                : 'border-[#2A2A32] bg-[#1C1C21] text-[#9E9EA8] hover:text-neutral-100'
             }`}
           >
             <span>All</span>
@@ -828,8 +973,8 @@ export default function GalleryManager({
                 onClick={() => setFilterCategoryId(cat.id)}
                 className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-medium border transition-colors cursor-pointer ${
                   isActive
-                    ? 'border-amber-400/40 bg-amber-400/15 text-amber-300'
-                    : 'border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 text-stone-600 dark:text-neutral-400 hover:text-neutral-100'
+                    ? 'border-[#D4AF37]/50 bg-[#D4AF37]/15 text-amber-300'
+                    : 'border-[#2A2A32] bg-[#1C1C21] text-[#9E9EA8] hover:text-neutral-100'
                 }`}
               >
                 <span>{cat.name}</span>
@@ -842,7 +987,7 @@ export default function GalleryManager({
         </div>
 
         {filteredPhotos.length === 0 ? (
-          <div className="rounded-2xl border border-stone-200 dark:border-neutral-800 bg-stone-100 dark:bg-neutral-900/40 p-12 text-center text-sm text-stone-500 dark:text-neutral-500">
+          <div className="rounded-2xl border border-[#2A2A32] bg-stone-100 dark:bg-neutral-900/40 p-12 text-center text-sm text-[#9E9EA8]">
             No photos in this category yet. Upload some above!
           </div>
         ) : (
@@ -853,9 +998,9 @@ export default function GalleryManager({
               return (
                 <article
                   key={photo.id}
-                  className="overflow-hidden rounded-2xl border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 flex flex-col"
+                  className="overflow-hidden rounded-2xl border border-[#2A2A32] bg-[#1C1C21] flex flex-col"
                 >
-                  <div className="relative aspect-[4/3] bg-stone-50 dark:bg-neutral-950 overflow-hidden">
+                  <div className="relative aspect-[4/3] bg-[#141416] overflow-hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={photo.image_url}
@@ -863,11 +1008,11 @@ export default function GalleryManager({
                       className="h-full w-full object-cover"
                     />
                     <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                      <span className="rounded-full bg-stone-50 dark:bg-neutral-950/80 backdrop-blur-sm border border-stone-300 dark:border-neutral-700 px-2.5 py-0.5 text-[11px] font-medium text-stone-800 dark:text-neutral-200">
+                      <span className="rounded-full bg-[#141416] backdrop-blur-sm border border-[#2A2A32] px-2.5 py-0.5 text-[11px] font-medium text-[#EAE6DF]">
                         {catName}
                       </span>
                       {photo.is_cover && (
-                        <span className="rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-semibold text-neutral-950">
+                        <span className="rounded-full bg-[#D4AF37] px-2.5 py-0.5 text-[11px] font-semibold text-[#141416]">
                           Cover
                         </span>
                       )}
@@ -876,24 +1021,24 @@ export default function GalleryManager({
 
                   <div className="p-4 flex-1 flex flex-col justify-between gap-3">
                     <div>
-                      <p className="text-sm font-medium text-stone-900 dark:text-neutral-100 truncate">
+                      <p className="text-sm font-medium text-[#EAE6DF] truncate">
                         {photo.title || 'Untitled Photo'}
                       </p>
                       {photo.caption && (
-                        <p className="mt-1 text-xs text-stone-600 dark:text-neutral-400 line-clamp-2">
+                        <p className="mt-1 text-xs text-[#9E9EA8] line-clamp-2">
                           {photo.caption}
                         </p>
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-stone-200 dark:border-neutral-800/80">
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#2A2A32]">
                       <button
                         type="button"
                         disabled={isBusy || photo.is_cover}
                         onClick={() =>
                           handleSetCover(photo.id, photo.category_id)
                         }
-                        className="rounded-lg border border-stone-300 dark:border-neutral-700 bg-stone-100 dark:bg-neutral-950/70 px-3 py-1.5 text-xs font-medium text-amber-300 hover:border-amber-400/50 disabled:opacity-40 cursor-pointer"
+                        className="rounded-lg border border-[#2A2A32] bg-[#141416] px-3 py-1.5 text-xs font-medium text-amber-300 hover:border-[#D4AF37]/60 disabled:opacity-40 cursor-pointer"
                       >
                         {photo.is_cover ? 'Current Cover' : 'Set Cover'}
                       </button>
@@ -903,7 +1048,7 @@ export default function GalleryManager({
                         onClick={() =>
                           handleDeletePhoto(photo.id, photo.storage_path)
                         }
-                        className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-300 hover:bg-red-500/20 disabled:opacity-50 cursor-pointer"
+                        className="rounded-lg border border-[#FB7185]/30 bg-[#FB7185]/10 px-3 py-1.5 text-xs font-medium text-[#FB7185] hover:bg-red-500/20 disabled:opacity-50 cursor-pointer"
                       >
                         Delete
                       </button>

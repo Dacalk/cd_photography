@@ -1,14 +1,13 @@
 import { Suspense } from 'react'
-import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/app/lib/supabase/server'
-import BrandLogo from '../../components/BrandLogo'
-import AdminNav from '../AdminNav'
 import PageLoader from '../../components/PageLoader'
 import FinanceManager, {
   type ExpenseLedgerRow,
   type PaymentLedgerRow,
 } from './FinanceManager'
+
+export const dynamic = 'force-dynamic'
 
 function extractFirst<T>(rel: T | T[] | null): T | null {
   if (!rel) return null
@@ -19,13 +18,6 @@ function formatLkr(amount: number): string {
   return `LKR ${new Intl.NumberFormat('en-LK', {
     maximumFractionDigits: 0,
   }).format(amount)}`
-}
-
-async function signOut() {
-  'use server'
-  const serverSupabase = await createClient()
-  await serverSupabase.auth.signOut()
-  redirect('/login')
 }
 
 async function FinanceContent() {
@@ -132,111 +124,66 @@ async function FinanceContent() {
     {
       label: 'Total Received Income (LKR)',
       value: formatLkr(totalIncome),
-      accent: 'text-emerald-300',
+      accent: 'text-[#34D399]',
     },
     {
       label: 'Total Expenses (LKR)',
       value: formatLkr(totalExpenses),
-      accent: 'text-stone-900 dark:text-neutral-100',
+      accent: 'text-[#EAE6DF]',
     },
     {
       label: 'Net Profit (LKR)',
       value: formatLkr(netProfit),
-      accent: netProfit >= 0 ? 'text-amber-400' : 'text-red-300',
+      accent: netProfit >= 0 ? 'text-[#D4AF37]' : 'text-[#FB7185]',
     },
     {
       label: 'Outstanding Balance on Confirmed Shoots (LKR)',
       value: formatLkr(outstandingBalance),
-      accent: 'text-sky-300',
+      accent: 'text-[#38BDF8]',
     },
   ]
 
   return (
-    <>
-      <header className="sticky top-0 z-20 border-b border-stone-200 dark:border-neutral-800/80 bg-white/90 dark:bg-neutral-950/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <Link
-              href="/"
-              aria-label="Charitha Dissanayaka Photography Home"
+    <main className="w-full max-w-none space-y-8 px-6 py-8 lg:px-8">
+      <div>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">
+          Finance Ledger
+        </p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#EAE6DF]">
+          Payments &amp; Expenses
+        </h1>
+      </div>
+
+      <section
+        aria-label="Financial Summary"
+        className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        {kpiCards.map((card) => (
+          <div
+            key={card.label}
+            className="rounded-2xl border border-[#2A2A32] bg-[#1C1C21] p-6"
+          >
+            <p className="text-xs font-medium uppercase tracking-wider text-[#9E9EA8]">
+              {card.label}
+            </p>
+            <p
+              className={`mt-3 font-mono tabular-nums text-2xl sm:text-3xl font-semibold tracking-tight ${card.accent}`}
             >
-              <BrandLogo />
-            </Link>
-            <div className="min-w-0">
-              <h1 className="truncate text-lg font-semibold tracking-tight text-stone-900 dark:text-neutral-100">
-                Studio Command Center
-              </h1>
-              <p className="truncate text-xs text-stone-600 dark:text-neutral-400">
-                Signed in as{' '}
-                <span className="text-stone-800 dark:text-neutral-200">{user.email}</span>
-              </p>
-            </div>
+              {card.value}
+            </p>
           </div>
+        ))}
+      </section>
 
-          <div className="flex shrink-0 items-center gap-3">
-            <Link
-              href="/"
-              className="hidden sm:inline-flex rounded-lg border border-stone-200 dark:border-neutral-800 px-3.5 py-2 text-xs font-medium text-stone-700 dark:text-neutral-300 hover:border-neutral-700 hover:text-neutral-100 transition-colors"
-            >
-              View Site
-            </Link>
-            <form action={signOut}>
-              <button
-                type="submit"
-                className="rounded-lg border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 px-3.5 py-2 text-xs font-medium text-stone-800 dark:text-neutral-200 hover:border-amber-400/50 hover:text-amber-400 transition-colors cursor-pointer"
-              >
-                Sign Out
-              </button>
-            </form>
-          </div>
-        </div>
-      </header>
-
-      <AdminNav />
-
-      <main className="mx-auto max-w-6xl px-6 py-10 space-y-8">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-widest text-amber-400">
-            Finance Ledger
-          </p>
-          <h2 className="mt-1 text-2xl font-semibold tracking-tight text-stone-900 dark:text-neutral-100">
-            Payments &amp; Expenses
-          </h2>
-        </div>
-
-        <section
-          aria-label="Financial Summary"
-          className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
-        >
-          {kpiCards.map((card) => (
-            <div
-              key={card.label}
-              className="rounded-2xl border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 p-6"
-            >
-              <p className="text-xs font-medium uppercase tracking-wider text-stone-600 dark:text-neutral-400">
-                {card.label}
-              </p>
-              <p
-                className={`mt-3 text-2xl sm:text-3xl font-semibold tracking-tight ${card.accent}`}
-              >
-                {card.value}
-              </p>
-            </div>
-          ))}
-        </section>
-
-        <FinanceManager expenses={expenses} payments={payments} />
-      </main>
-    </>
+      <FinanceManager expenses={expenses} payments={payments} />
+    </main>
   )
 }
 
 export default function FinancePage() {
   return (
-    <div className="min-h-screen bg-stone-50 dark:bg-neutral-950 text-stone-900 dark:text-neutral-100">
-      <Suspense fallback={<PageLoader label="Loading finance ledger..." />}>
-        <FinanceContent />
-      </Suspense>
-    </div>
+    <Suspense fallback={<PageLoader label="Loading finance ledger..." />}>
+      <FinanceContent />
+    </Suspense>
   )
 }

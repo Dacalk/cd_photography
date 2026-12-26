@@ -1,9 +1,9 @@
 import { Suspense } from 'react'
-import Link from 'next/link'
+
+export const dynamic = 'force-dynamic'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/app/lib/supabase/server'
 import { createAdminClient } from '@/app/lib/supabase/admin'
-import AdminNav from '../../AdminNav'
 import PageLoader from '../../../components/PageLoader'
 import QuotationBuilder, {
   type BookingDetailData,
@@ -45,7 +45,7 @@ async function BookingDetailContent({ params }: BookingDetailPageProps) {
       bookingError
     )
     return (
-      <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-6 text-sm text-red-300">
+      <div className="rounded-2xl border border-[#FB7185]/30 bg-[#FB7185]/10 p-6 text-sm text-[#FB7185]">
         Failed to load booking details: {bookingError.message}
       </div>
     )
@@ -249,42 +249,10 @@ async function BookingDetailContent({ params }: BookingDetailPageProps) {
 
 export default function BookingDetailPage({ params }: BookingDetailPageProps) {
   return (
-    <div className="min-h-screen bg-stone-50 dark:bg-neutral-950 text-stone-900 dark:text-neutral-100">
-      <header className="sticky top-0 z-20 border-b border-stone-200 dark:border-neutral-800/80 bg-white/90 dark:bg-neutral-950/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
-          <div className="flex items-center gap-2.5 min-w-0 flex-wrap">
-            <Link
-              href="/admin"
-              className="rounded-lg border border-stone-200 dark:border-neutral-800 px-3 py-1.5 text-xs font-medium text-stone-700 dark:text-neutral-300 hover:border-amber-400/50 hover:text-amber-300 transition-colors"
-            >
-              &larr; Back to Overview
-            </Link>
-            <Link
-              href="/admin/bookings"
-              className="rounded-lg border border-stone-200 dark:border-neutral-800 px-3 py-1.5 text-xs font-medium text-stone-700 dark:text-neutral-300 hover:border-amber-400/50 hover:text-amber-300 transition-colors"
-            >
-              &larr; All Bookings
-            </Link>
-            <h1 className="truncate text-base sm:text-lg font-semibold tracking-tight text-stone-900 dark:text-neutral-100 ml-1">
-              Review &amp; Quote
-            </h1>
-          </div>
-          <Link
-            href="/"
-            className="hidden sm:inline-flex text-xs text-stone-600 dark:text-neutral-400 hover:text-neutral-200 transition-colors"
-          >
-            View Portfolio
-          </Link>
-        </div>
-      </header>
-
-      <AdminNav />
-
-      <main className="mx-auto max-w-6xl px-6 py-8">
-        <Suspense fallback={<PageLoader label="Loading booking details..." />}>
-          <BookingDetailContent params={params} />
-        </Suspense>
-      </main>
-    </div>
+    <main className="w-full max-w-none px-6 py-8 lg:px-8">
+      <Suspense fallback={<PageLoader label="Loading booking details..." />}>
+        <BookingDetailContent params={params} />
+      </Suspense>
+    </main>
   )
 }

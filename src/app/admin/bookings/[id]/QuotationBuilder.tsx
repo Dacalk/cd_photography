@@ -125,18 +125,18 @@ function fromColomboInputValue(value: string): string {
 function getStatusBadgeClass(status: string): string {
   switch (status.toLowerCase()) {
     case 'confirmed':
-      return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+      return 'border-[#34D399]/30 bg-[#34D399]/10 text-[#34D399]'
     case 'pending':
-      return 'border-amber-400/30 bg-amber-400/10 text-amber-300'
+      return 'border-[#FBBF24]/30 bg-[#FBBF24]/10 text-[#FBBF24]'
     case 'quoted':
-      return 'border-sky-500/30 bg-sky-500/10 text-sky-300'
+      return 'border-[#38BDF8]/30 bg-[#38BDF8]/10 text-[#38BDF8]'
     case 'completed':
-      return 'border-neutral-600 bg-neutral-800/70 text-stone-800 dark:text-neutral-200'
+      return 'border-[#2A2A32] bg-[#141416] text-[#9E9EA8]'
     case 'cancelled':
     case 'rejected':
-      return 'border-red-500/30 bg-red-500/10 text-red-300'
+      return 'border-[#FB7185]/30 bg-[#FB7185]/10 text-[#FB7185]'
     default:
-      return 'border-stone-300 dark:border-neutral-700 bg-neutral-800/60 text-stone-700 dark:text-neutral-300'
+      return 'border-[#2A2A32] bg-[#141416] text-[#9E9EA8]'
   }
 }
 
@@ -401,10 +401,10 @@ export default function QuotationBuilder({
           role="alert"
           className={`rounded-xl border px-4 py-3 text-sm ${
             feedback.type === 'success'
-              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+              ? 'border-[#34D399]/30 bg-[#34D399]/10 text-[#34D399]'
               : feedback.type === 'warning'
-              ? 'border-amber-400/30 bg-amber-400/10 text-amber-200'
-              : 'border-red-500/30 bg-red-500/10 text-red-300'
+              ? 'border-[#FBBF24]/30 bg-[#FBBF24]/10 text-[#FBBF24]'
+              : 'border-[#FB7185]/30 bg-[#FB7185]/10 text-[#FB7185]'
           }`}
         >
           <p>{feedback.text}</p>
@@ -413,7 +413,7 @@ export default function QuotationBuilder({
               type="button"
               disabled={isBusy}
               onClick={() => handleConfirm(true)}
-              className="mt-3 inline-flex items-center rounded-lg border border-amber-400/50 bg-amber-400/15 px-3.5 py-1.5 text-xs font-semibold text-amber-300 hover:bg-amber-400/25 transition-colors cursor-pointer disabled:opacity-60"
+              className="mt-3 inline-flex items-center rounded-lg border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-3.5 py-1.5 text-xs font-semibold text-[#D4AF37] hover:bg-[#D4AF37]/25 transition-colors cursor-pointer disabled:opacity-60"
             >
               Override &amp; Confirm Anyway
             </button>
@@ -424,13 +424,13 @@ export default function QuotationBuilder({
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         {/* Left Column: Booking Details & Audit Trail */}
         <div className="lg:col-span-5 space-y-6">
-          <section className="rounded-2xl border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 p-6 space-y-5">
+          <section className="rounded-2xl border border-[#2A2A32] bg-[#1C1C21] p-6 space-y-5">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-medium uppercase tracking-widest text-amber-400">
+                <p className="text-xs font-medium uppercase tracking-widest text-[#D4AF37]">
                   {booking.service_name}
                 </p>
-                <h2 className="mt-1 text-xl font-semibold tracking-tight text-stone-900 dark:text-neutral-100">
+                <h2 className="mt-1 text-xl font-semibold tracking-tight text-[#EAE6DF]">
                   {booking.event_title ?? 'Untitled Shoot'}
                 </h2>
               </div>
@@ -443,67 +443,67 @@ export default function QuotationBuilder({
               </span>
             </div>
 
-            <div className="border-t border-stone-200 dark:border-neutral-800/80 pt-4 space-y-3 text-sm">
+            <div className="border-t border-[#2A2A32] pt-4 space-y-3 text-sm">
               <div>
-                <p className="text-xs uppercase tracking-wider text-stone-500 dark:text-neutral-500">
+                <p className="text-xs uppercase tracking-wider text-[#9E9EA8]">
                   Client
                 </p>
-                <p className="mt-0.5 font-medium text-stone-900 dark:text-neutral-100">
+                <p className="mt-0.5 font-medium text-[#EAE6DF]">
                   {booking.client.full_name}
                 </p>
-                <p className="text-stone-600 dark:text-neutral-400">{booking.client.email}</p>
+                <p className="font-mono text-xs text-[#9E9EA8]">{booking.client.email}</p>
                 {booking.client.phone && (
-                  <p className="text-stone-600 dark:text-neutral-400">{booking.client.phone}</p>
+                  <p className="font-mono text-xs text-[#9E9EA8]">{booking.client.phone}</p>
                 )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                 <div>
-                  <p className="text-xs uppercase tracking-wider text-stone-500 dark:text-neutral-500">
+                  <p className="text-xs uppercase tracking-wider text-[#9E9EA8]">
                     Requested Date &amp; Time
                   </p>
-                  <p className="mt-0.5 text-stone-800 dark:text-neutral-200">
+                  <p className="mt-0.5 text-[#EAE6DF]">
                     {formatColomboDisplay(booking.requested_start)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-wider text-stone-500 dark:text-neutral-500">
+                  <p className="text-xs uppercase tracking-wider text-[#9E9EA8]">
                     Location
                   </p>
-                  <p className="mt-0.5 text-stone-800 dark:text-neutral-200">{booking.location}</p>
+                  <p className="mt-0.5 text-[#EAE6DF]">{booking.location}</p>
                 </div>
               </div>
 
               {booking.guest_count !== null && (
                 <div>
-                  <p className="text-xs uppercase tracking-wider text-stone-500 dark:text-neutral-500">
+                  <p className="text-xs uppercase tracking-wider text-[#9E9EA8]">
                     Estimated Guests
                   </p>
-                  <p className="mt-0.5 text-stone-800 dark:text-neutral-200">
+                  <p className="mt-0.5 font-mono tabular-nums text-[#EAE6DF]">
                     {booking.guest_count}
                   </p>
                 </div>
               )}
 
               <div className="pt-2">
-                <p className="text-xs uppercase tracking-wider text-stone-500 dark:text-neutral-500">
+                <p className="text-xs uppercase tracking-wider text-[#9E9EA8]">
                   Structured Requirements
                 </p>
-                <div className="mt-1.5 rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-100 dark:bg-neutral-950/70 p-3.5 text-xs leading-relaxed text-stone-700 dark:text-neutral-300 whitespace-pre-wrap">
+                <div className="mt-1.5 rounded-xl border border-[#2A2A32] bg-[#141416] p-3.5 text-xs leading-relaxed text-[#EAE6DF]/90 whitespace-pre-wrap">
                   {booking.requirements || 'No additional notes provided.'}
                 </div>
               </div>
 
               {booking.payment_slip_url && (
                 <div className="pt-2">
-                  <p className="text-xs uppercase tracking-wider text-stone-500 dark:text-neutral-500 mb-2">
+                  <p className="text-xs uppercase tracking-wider text-[#9E9EA8] mb-2">
                     Attached Payment Slip
                   </p>
                   <a
                     href={booking.payment_slip_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-400/20 transition-colors"
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-4 py-2 text-xs font-semibold text-[#D4AF37] hover:bg-[#D4AF37]/20 transition-colors"
                   >
                     View / Download Payment Slip ↗
                   </a>
@@ -514,11 +514,11 @@ export default function QuotationBuilder({
 
           {/* Status Controls when confirmed */}
           {booking.status === 'confirmed' && (
-            <section className="rounded-2xl border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 p-6 space-y-3">
-              <h3 className="text-sm font-semibold text-stone-900 dark:text-neutral-100">
+            <section className="rounded-2xl border border-[#2A2A32] bg-[#1C1C21] p-6 space-y-3">
+              <h3 className="text-sm font-semibold text-[#EAE6DF]">
                 Shoot Status Controls
               </h3>
-              <p className="text-xs text-stone-600 dark:text-neutral-400">
+              <p className="text-xs text-[#9E9EA8]">
                 Update the lifecycle status once this confirmed shoot finishes
                 or if it needs to be cancelled.
               </p>
@@ -527,7 +527,7 @@ export default function QuotationBuilder({
                   type="button"
                   disabled={isBusy}
                   onClick={() => handleStatusTransition('completed')}
-                  className="rounded-xl bg-emerald-500/20 border border-emerald-500/40 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30 transition-colors cursor-pointer disabled:opacity-60"
+                  className="rounded-xl bg-[#34D399]/15 border border-[#34D399]/30 px-4 py-2 text-xs font-semibold text-[#34D399] hover:bg-[#34D399]/25 transition-colors cursor-pointer disabled:opacity-60"
                 >
                   Mark Completed
                 </button>
@@ -535,7 +535,7 @@ export default function QuotationBuilder({
                   type="button"
                   disabled={isBusy}
                   onClick={() => handleStatusTransition('cancelled')}
-                  className="rounded-xl bg-red-500/15 border border-red-500/30 px-4 py-2 text-xs font-semibold text-red-300 hover:bg-red-500/25 transition-colors cursor-pointer disabled:opacity-60"
+                  className="rounded-xl bg-[#FB7185]/15 border border-[#FB7185]/30 px-4 py-2 text-xs font-semibold text-[#FB7185] hover:bg-[#FB7185]/25 transition-colors cursor-pointer disabled:opacity-60"
                 >
                   Cancel Shoot
                 </button>
@@ -544,12 +544,12 @@ export default function QuotationBuilder({
           )}
 
           {/* Booking History Audit Trail */}
-          <section className="rounded-2xl border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 p-6">
-            <h3 className="text-sm font-semibold text-stone-900 dark:text-neutral-100 mb-4">
+          <section className="rounded-2xl border border-[#2A2A32] bg-[#1C1C21] p-6">
+            <h3 className="text-sm font-semibold text-[#EAE6DF] mb-4">
               Booking History
             </h3>
             {history.length === 0 ? (
-              <p className="text-xs text-stone-500 dark:text-neutral-500">
+              <p className="text-xs text-[#9E9EA8]">
                 No history entries recorded yet.
               </p>
             ) : (
@@ -557,20 +557,20 @@ export default function QuotationBuilder({
                 {history.map((entry) => (
                   <li
                     key={entry.id}
-                    className="relative pl-4 border-l border-stone-200 dark:border-neutral-800"
+                    className="relative pl-4 border-l border-[#2A2A32]"
                   >
-                    <span className="absolute -left-[4.5px] top-1.5 h-2 w-2 rounded-full bg-amber-400/80" />
-                    <p className="text-xs font-medium text-stone-800 dark:text-neutral-200 capitalize">
+                    <span className="absolute -left-[4.5px] top-1.5 h-2 w-2 rounded-full bg-[#D4AF37]" />
+                    <p className="text-xs font-medium text-[#EAE6DF] capitalize">
                       {entry.old_status
                         ? `${entry.old_status} → ${entry.new_status}`
                         : entry.new_status}
                     </p>
                     {entry.note && (
-                      <p className="mt-0.5 text-xs text-stone-600 dark:text-neutral-400">
+                      <p className="mt-0.5 text-xs text-[#9E9EA8]">
                         {entry.note}
                       </p>
                     )}
-                    <p className="mt-1 text-[11px] text-stone-500 dark:text-neutral-500">
+                    <p className="mt-1 font-mono text-[11px] text-[#9E9EA8]/80">
                       {formatColomboDisplay(entry.created_at)}
                     </p>
                   </li>
@@ -582,13 +582,13 @@ export default function QuotationBuilder({
 
         {/* Right Column: Custom Quotation & Approval Form */}
         <div className="lg:col-span-7 space-y-6">
-          <section className="rounded-2xl border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 p-6 sm:p-7 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-stone-200 dark:border-neutral-800/80 pb-4">
+          <section className="rounded-2xl border border-[#2A2A32] bg-[#1C1C21] p-6 sm:p-7 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#2A2A32] pb-4">
               <div>
-                <h2 className="text-lg font-semibold text-stone-900 dark:text-neutral-100">
+                <h2 className="text-lg font-semibold text-[#EAE6DF]">
                   Custom Quotation &amp; Schedule Approval
                 </h2>
-                <p className="mt-1 text-xs text-stone-600 dark:text-neutral-400">
+                <p className="mt-1 text-xs text-[#9E9EA8]">
                   Confirm the shoot window (Asia/Colombo, +05:30) and build an
                   itemized LKR quote.
                 </p>
@@ -596,13 +596,13 @@ export default function QuotationBuilder({
               <div className="flex flex-wrap items-center gap-2 shrink-0 self-start">
                 <Link
                   href={`/admin/bookings/${booking.id}/quote`}
-                  className="rounded-lg border border-stone-300 dark:border-neutral-700 bg-stone-100 dark:bg-neutral-950/70 px-3 py-1.5 text-xs font-medium text-stone-800 dark:text-neutral-200 hover:border-amber-400/50 hover:text-amber-600 dark:hover:text-amber-300 transition-colors"
+                  className="rounded-lg border border-[#2A2A32] bg-[#141416] px-3 py-1.5 text-xs font-medium text-[#EAE6DF] hover:border-[#D4AF37]/60 hover:text-[#E5B94C] transition-colors"
                 >
                   Printable Quote Summary ↗
                 </Link>
                 <Link
                   href={`/admin/bookings/${booking.id}/invoice`}
-                  className="rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-semibold text-neutral-950 hover:bg-amber-300 transition-colors"
+                  className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-semibold text-[#141416] hover:bg-[#E5B94C] transition-colors"
                 >
                   Generate A5 Invoice ↗
                 </Link>
@@ -614,7 +614,7 @@ export default function QuotationBuilder({
               <div>
                 <label
                   htmlFor="confirmed_start"
-                  className="block text-xs font-medium uppercase tracking-wider text-stone-600 dark:text-neutral-400 mb-2"
+                  className="block text-xs font-medium uppercase tracking-wider text-neutral-400 mb-2"
                 >
                   Confirmed Start
                 </label>
@@ -623,13 +623,13 @@ export default function QuotationBuilder({
                   type="datetime-local"
                   value={confirmedStart}
                   onChange={(e) => setConfirmedStart(e.target.value)}
-                  className="w-full rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950/80 px-3.5 py-2.5 text-sm text-stone-900 dark:text-neutral-100 focus:border-amber-400/70 focus:outline-none focus:ring-2 focus:ring-amber-400/20 [color-scheme:dark]"
+                  className="w-full rounded-xl border border-white/10 bg-[#141417]/80 px-3.5 py-2.5 text-sm text-neutral-100 focus:border-amber-400/70 focus:outline-none focus:ring-2 focus:ring-amber-400/20 [color-scheme:dark]"
                 />
               </div>
               <div>
                 <label
                   htmlFor="confirmed_end"
-                  className="block text-xs font-medium uppercase tracking-wider text-stone-600 dark:text-neutral-400 mb-2"
+                  className="block text-xs font-medium uppercase tracking-wider text-neutral-400 mb-2"
                 >
                   Confirmed End
                 </label>
@@ -638,7 +638,7 @@ export default function QuotationBuilder({
                   type="datetime-local"
                   value={confirmedEnd}
                   onChange={(e) => setConfirmedEnd(e.target.value)}
-                  className="w-full rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950/80 px-3.5 py-2.5 text-sm text-stone-900 dark:text-neutral-100 focus:border-amber-400/70 focus:outline-none focus:ring-2 focus:ring-amber-400/20 [color-scheme:dark]"
+                  className="w-full rounded-xl border border-white/10 bg-[#141417]/80 px-3.5 py-2.5 text-sm text-neutral-100 focus:border-amber-400/70 focus:outline-none focus:ring-2 focus:ring-amber-400/20 [color-scheme:dark]"
                 />
               </div>
             </div>
@@ -646,13 +646,13 @@ export default function QuotationBuilder({
             {/* Line Items */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-medium uppercase tracking-wider text-stone-600 dark:text-neutral-400">
+                <h3 className="text-xs font-medium uppercase tracking-wider text-neutral-400">
                   Quotation Line Items (LKR)
                 </h3>
                 <button
                   type="button"
                   onClick={addLineItem}
-                  className="rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-1.5 text-xs font-medium text-amber-300 hover:bg-amber-400/20 transition-colors cursor-pointer"
+                  className="rounded-lg border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1.5 text-xs font-medium text-[#D4AF37] hover:bg-[#D4AF37]/20 transition-colors cursor-pointer"
                 >
                   + Add Line Item
                 </button>
@@ -666,11 +666,11 @@ export default function QuotationBuilder({
                   return (
                     <div
                       key={item.id}
-                      className="rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-100 dark:bg-neutral-950/60 p-4 space-y-3"
+                      className="rounded-xl border border-white/10 bg-[#141417] p-4 space-y-3"
                     >
                       <div className="grid gap-3 sm:grid-cols-12">
                         <div className="sm:col-span-6">
-                          <label className="block text-[11px] uppercase tracking-wider text-stone-500 dark:text-neutral-500 mb-1">
+                          <label className="block text-[11px] uppercase tracking-wider text-neutral-500 mb-1">
                             Title
                           </label>
                           <input
@@ -680,11 +680,11 @@ export default function QuotationBuilder({
                               updateLineItem(item.id, 'title', e.target.value)
                             }
                             placeholder="e.g. 4-Hour Event Coverage"
-                            className="w-full rounded-lg border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 px-3 py-2 text-sm text-stone-900 dark:text-neutral-100 placeholder:text-neutral-500 focus:border-amber-400/70 focus:outline-none"
+                            className="w-full rounded-lg border border-white/10 bg-[#1B1B1F] px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-500 focus:border-amber-400/70 focus:outline-none"
                           />
                         </div>
                         <div className="sm:col-span-2">
-                          <label className="block text-[11px] uppercase tracking-wider text-stone-500 dark:text-neutral-500 mb-1">
+                          <label className="block text-[11px] uppercase tracking-wider text-neutral-500 mb-1">
                             Qty
                           </label>
                           <input
@@ -698,11 +698,11 @@ export default function QuotationBuilder({
                                 e.target.value
                               )
                             }
-                            className="w-full rounded-lg border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 px-3 py-2 text-sm text-stone-900 dark:text-neutral-100 focus:border-amber-400/70 focus:outline-none"
+                            className="w-full rounded-lg border border-white/10 bg-[#1B1B1F] px-3 py-2 text-sm text-neutral-100 focus:border-amber-400/70 focus:outline-none"
                           />
                         </div>
                         <div className="sm:col-span-4">
-                          <label className="block text-[11px] uppercase tracking-wider text-stone-500 dark:text-neutral-500 mb-1">
+                          <label className="block text-[11px] uppercase tracking-wider text-neutral-500 mb-1">
                             Unit Price (LKR)
                           </label>
                           <input
@@ -717,14 +717,14 @@ export default function QuotationBuilder({
                               )
                             }
                             placeholder="0"
-                            className="w-full rounded-lg border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 px-3 py-2 text-sm text-stone-900 dark:text-neutral-100 placeholder:text-neutral-500 focus:border-amber-400/70 focus:outline-none"
+                            className="w-full rounded-lg border border-white/10 bg-[#1B1B1F] px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-500 focus:border-amber-400/70 focus:outline-none"
                           />
                         </div>
                       </div>
 
                       <div className="flex flex-col sm:flex-row gap-3 sm:items-end justify-between">
                         <div className="flex-1">
-                          <label className="block text-[11px] uppercase tracking-wider text-stone-500 dark:text-neutral-500 mb-1">
+                          <label className="block text-[11px] uppercase tracking-wider text-neutral-500 mb-1">
                             Description (optional)
                           </label>
                           <input
@@ -738,11 +738,11 @@ export default function QuotationBuilder({
                               )
                             }
                             placeholder="Includes edited high-resolution gallery..."
-                            className="w-full rounded-lg border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 px-3 py-2 text-xs text-stone-800 dark:text-neutral-200 placeholder:text-neutral-500 focus:border-amber-400/70 focus:outline-none"
+                            className="w-full rounded-lg border border-white/10 bg-[#1B1B1F] px-3 py-2 text-xs text-neutral-200 placeholder:text-neutral-500 focus:border-amber-400/70 focus:outline-none"
                           />
                         </div>
                         <div className="flex items-center justify-between sm:justify-end gap-4 pt-1">
-                          <span className="text-xs font-semibold text-stone-800 dark:text-neutral-200 whitespace-nowrap">
+                          <span className="text-xs font-semibold text-neutral-200 whitespace-nowrap">
                             {formatLkr(lineTotal)}
                           </span>
                           {items.length > 1 && (
@@ -767,7 +767,7 @@ export default function QuotationBuilder({
               <div>
                 <label
                   htmlFor="discount_amount"
-                  className="block text-xs font-medium uppercase tracking-wider text-stone-600 dark:text-neutral-400 mb-2"
+                  className="block text-xs font-medium uppercase tracking-wider text-neutral-400 mb-2"
                 >
                   Discount (LKR)
                 </label>
@@ -777,13 +777,13 @@ export default function QuotationBuilder({
                   min={0}
                   value={discountAmount}
                   onChange={(e) => setDiscountAmount(e.target.value)}
-                  className="w-full rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950/80 px-3.5 py-2.5 text-sm text-stone-900 dark:text-neutral-100 focus:border-amber-400/70 focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-[#141417]/80 px-3.5 py-2.5 text-sm text-neutral-100 focus:border-amber-400/70 focus:outline-none"
                 />
               </div>
               <div>
                 <label
                   htmlFor="deposit_required"
-                  className="block text-xs font-medium uppercase tracking-wider text-stone-600 dark:text-neutral-400 mb-2"
+                  className="block text-xs font-medium uppercase tracking-wider text-neutral-400 mb-2"
                 >
                   Required Deposit (LKR)
                 </label>
@@ -793,13 +793,13 @@ export default function QuotationBuilder({
                   min={0}
                   value={depositRequired}
                   onChange={(e) => setDepositRequired(e.target.value)}
-                  className="w-full rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950/80 px-3.5 py-2.5 text-sm text-stone-900 dark:text-neutral-100 focus:border-amber-400/70 focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-[#141417]/80 px-3.5 py-2.5 text-sm text-neutral-100 focus:border-amber-400/70 focus:outline-none"
                 />
               </div>
               <div>
                 <label
                   htmlFor="valid_until"
-                  className="block text-xs font-medium uppercase tracking-wider text-stone-600 dark:text-neutral-400 mb-2"
+                  className="block text-xs font-medium uppercase tracking-wider text-neutral-400 mb-2"
                 >
                   Quote Valid Until
                 </label>
@@ -808,7 +808,7 @@ export default function QuotationBuilder({
                   type="date"
                   value={validUntil}
                   onChange={(e) => setValidUntil(e.target.value)}
-                  className="w-full rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950/80 px-3.5 py-2.5 text-sm text-stone-900 dark:text-neutral-100 focus:border-amber-400/70 focus:outline-none [color-scheme:dark]"
+                  className="w-full rounded-xl border border-white/10 bg-[#141417]/80 px-3.5 py-2.5 text-sm text-neutral-100 focus:border-amber-400/70 focus:outline-none [color-scheme:dark]"
                 />
               </div>
             </div>
@@ -817,7 +817,7 @@ export default function QuotationBuilder({
             <div>
               <label
                 htmlFor="notes"
-                className="block text-xs font-medium uppercase tracking-wider text-stone-600 dark:text-neutral-400 mb-2"
+                className="block text-xs font-medium uppercase tracking-wider text-neutral-400 mb-2"
               >
                 Client Notes
               </label>
@@ -827,23 +827,23 @@ export default function QuotationBuilder({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Payment instructions, deliverables timeline, or notes included in the client email..."
-                className="w-full rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950/80 px-3.5 py-2.5 text-sm text-stone-900 dark:text-neutral-100 placeholder:text-neutral-500 focus:border-amber-400/70 focus:outline-none resize-y"
+                className="w-full rounded-xl border border-white/10 bg-[#141417]/80 px-3.5 py-2.5 text-sm text-neutral-100 placeholder:text-neutral-500 focus:border-amber-400/70 focus:outline-none resize-y"
               />
             </div>
 
             {/* Live Totals Summary */}
-            <div className="rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-100 dark:bg-neutral-950/70 p-4 space-y-2 text-sm">
-              <div className="flex justify-between text-stone-600 dark:text-neutral-400">
+            <div className="rounded-xl border border-[#2A2A32] bg-[#141416] p-4 space-y-2 text-sm">
+              <div className="flex justify-between text-[#9E9EA8]">
                 <span>Subtotal</span>
-                <span>{formatLkr(subtotal)}</span>
+                <span className="font-mono tabular-nums">{formatLkr(subtotal)}</span>
               </div>
-              <div className="flex justify-between text-stone-600 dark:text-neutral-400">
+              <div className="flex justify-between text-[#9E9EA8]">
                 <span>Discount</span>
-                <span>- {formatLkr(discountNum)}</span>
+                <span className="font-mono tabular-nums">- {formatLkr(discountNum)}</span>
               </div>
-              <div className="flex justify-between border-t border-stone-200 dark:border-neutral-800 pt-2.5 text-base font-semibold text-amber-400">
+              <div className="flex justify-between border-t border-[#2A2A32] pt-2.5 text-base font-semibold text-[#D4AF37]">
                 <span>Total Quote (LKR)</span>
-                <span>{formatLkr(totalQuote)}</span>
+                <span className="font-mono tabular-nums">{formatLkr(totalQuote)}</span>
               </div>
             </div>
 
@@ -853,7 +853,7 @@ export default function QuotationBuilder({
                 type="button"
                 disabled={isBusy}
                 onClick={() => handleConfirm(false)}
-                className="rounded-xl bg-amber-400 px-5 py-3 text-sm font-semibold text-neutral-950 hover:bg-amber-300 transition-colors cursor-pointer disabled:opacity-60"
+                className="rounded-xl bg-[#D4AF37] px-5 py-3 text-sm font-semibold text-[#141416] hover:bg-[#E5B94C] transition-colors cursor-pointer disabled:opacity-60"
               >
                 {isBusy ? 'Saving...' : 'Save Quotation & Confirm Shoot'}
               </button>
@@ -862,7 +862,7 @@ export default function QuotationBuilder({
                 type="button"
                 disabled={isBusy}
                 onClick={() => setShowRejectBox((prev) => !prev)}
-                className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-medium text-red-300 hover:bg-red-500/20 transition-colors cursor-pointer disabled:opacity-60"
+                className="rounded-xl border border-[#FB7185]/30 bg-[#FB7185]/10 px-4 py-3 text-sm font-medium text-[#FB7185] hover:bg-[#FB7185]/20 transition-colors cursor-pointer disabled:opacity-60"
               >
                 Reject Request
               </button>
@@ -882,7 +882,7 @@ export default function QuotationBuilder({
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
                   placeholder="e.g. Unavailable on the requested date due to a prior booking."
-                  className="w-full rounded-lg border border-red-500/30 bg-stone-50 dark:bg-neutral-950/80 px-3 py-2 text-sm text-stone-900 dark:text-neutral-100 placeholder:text-neutral-500 focus:border-red-400 focus:outline-none"
+                  className="w-full rounded-lg border border-red-500/30 bg-[#141417]/80 px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-500 focus:border-red-400 focus:outline-none"
                 />
                 <div className="flex items-center gap-3">
                   <button
@@ -896,7 +896,7 @@ export default function QuotationBuilder({
                   <button
                     type="button"
                     onClick={() => setShowRejectBox(false)}
-                    className="text-xs text-stone-600 dark:text-neutral-400 hover:text-neutral-200 cursor-pointer"
+                    className="text-xs text-neutral-400 hover:text-neutral-200 cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -906,38 +906,38 @@ export default function QuotationBuilder({
           </section>
 
           {/* Inline Payment Summary & Record Payment Form */}
-          <section className="rounded-2xl border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 p-6 sm:p-7 space-y-5">
-            <div className="border-b border-stone-200 dark:border-neutral-800/80 pb-4">
-              <h2 className="text-lg font-semibold text-stone-900 dark:text-neutral-100">
+          <section className="rounded-2xl border border-[#2A2A32] bg-[#1C1C21] p-6 sm:p-7 space-y-5">
+            <div className="border-b border-[#2A2A32] pb-4">
+              <h2 className="text-lg font-semibold text-[#EAE6DF]">
                 Payments &amp; Balance
               </h2>
-              <p className="mt-1 text-xs text-stone-600 dark:text-neutral-400">
+              <p className="mt-1 text-xs text-[#9E9EA8]">
                 Track deposits and final balance payments for this booking.
               </p>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-100 dark:bg-neutral-950/60 p-4">
-                <p className="text-[11px] uppercase tracking-wider text-stone-500 dark:text-neutral-500">
+              <div className="rounded-xl border border-[#2A2A32] bg-[#141416] p-4">
+                <p className="text-[11px] uppercase tracking-wider text-[#9E9EA8]">
                   Total Quoted
                 </p>
-                <p className="mt-1 text-base font-semibold text-stone-900 dark:text-neutral-100">
+                <p className="mt-1 font-mono tabular-nums text-base font-semibold text-[#EAE6DF]">
                   {formatLkr(totalQuoted)}
                 </p>
               </div>
-              <div className="rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-100 dark:bg-neutral-950/60 p-4">
-                <p className="text-[11px] uppercase tracking-wider text-stone-500 dark:text-neutral-500">
+              <div className="rounded-xl border border-[#2A2A32] bg-[#141416] p-4">
+                <p className="text-[11px] uppercase tracking-wider text-[#9E9EA8]">
                   Total Paid
                 </p>
-                <p className="mt-1 text-base font-semibold text-emerald-300">
+                <p className="mt-1 font-mono tabular-nums text-base font-semibold text-[#34D399]">
                   {formatLkr(totalPaid)}
                 </p>
               </div>
-              <div className="rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-100 dark:bg-neutral-950/60 p-4">
-                <p className="text-[11px] uppercase tracking-wider text-stone-500 dark:text-neutral-500">
+              <div className="rounded-xl border border-[#2A2A32] bg-[#141416] p-4">
+                <p className="text-[11px] uppercase tracking-wider text-[#9E9EA8]">
                   Balance Due
                 </p>
-                <p className="mt-1 text-base font-semibold text-amber-400">
+                <p className="mt-1 font-mono tabular-nums text-base font-semibold text-[#D4AF37]">
                   {formatLkr(remainingBalance)}
                 </p>
               </div>
@@ -945,18 +945,18 @@ export default function QuotationBuilder({
 
             <form
               onSubmit={handleRecordPayment}
-              className="rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-100/80 dark:bg-neutral-950/40 p-4 space-y-4"
+              className="rounded-xl border border-white/10 bg-[#141417] p-4 space-y-4"
             >
-              <h3 className="text-xs font-medium uppercase tracking-wider text-stone-700 dark:text-neutral-300">
+              <h3 className="text-xs font-medium uppercase tracking-wider text-neutral-300">
                 Record Payment (LKR)
               </h3>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="pay_amount"
-                    className="block text-[11px] uppercase tracking-wider text-stone-500 dark:text-neutral-500 mb-1"
+                    className="block text-[11px] uppercase tracking-wider text-neutral-500 mb-1"
                   >
-                    Amount (LKR) <span className="text-amber-400">*</span>
+                    Amount (LKR) <span className="text-[#D4AF37]">*</span>
                   </label>
                   <input
                     id="pay_amount"
@@ -967,13 +967,13 @@ export default function QuotationBuilder({
                     value={paymentAmount}
                     onChange={(e) => setPaymentAmount(e.target.value)}
                     placeholder="e.g. 15000"
-                    className="w-full rounded-lg border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 px-3 py-2 text-sm text-stone-900 dark:text-neutral-100 focus:border-amber-400/70 focus:outline-none"
+                    className="w-full rounded-lg border border-white/10 bg-[#1B1B1F] px-3 py-2 text-sm text-neutral-100 focus:border-amber-400/70 focus:outline-none"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="pay_type"
-                    className="block text-[11px] uppercase tracking-wider text-stone-500 dark:text-neutral-500 mb-1"
+                    className="block text-[11px] uppercase tracking-wider text-neutral-500 mb-1"
                   >
                     Payment Type
                   </label>
@@ -983,7 +983,7 @@ export default function QuotationBuilder({
                     onChange={(e) =>
                       setPaymentType(e.target.value as PaymentType)
                     }
-                    className="w-full rounded-lg border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 px-3 py-2 text-sm text-stone-900 dark:text-neutral-100 focus:border-amber-400/70 focus:outline-none"
+                    className="w-full rounded-lg border border-white/10 bg-[#1B1B1F] px-3 py-2 text-sm text-neutral-100 focus:border-amber-400/70 focus:outline-none"
                   >
                     <option value="deposit">Deposit</option>
                     <option value="balance">Balance</option>
@@ -993,7 +993,7 @@ export default function QuotationBuilder({
                 <div>
                   <label
                     htmlFor="pay_method"
-                    className="block text-[11px] uppercase tracking-wider text-stone-500 dark:text-neutral-500 mb-1"
+                    className="block text-[11px] uppercase tracking-wider text-neutral-500 mb-1"
                   >
                     Method
                   </label>
@@ -1003,7 +1003,7 @@ export default function QuotationBuilder({
                     onChange={(e) =>
                       setPaymentMethod(e.target.value as PaymentMethod)
                     }
-                    className="w-full rounded-lg border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 px-3 py-2 text-sm text-stone-900 dark:text-neutral-100 focus:border-amber-400/70 focus:outline-none"
+                    className="w-full rounded-lg border border-white/10 bg-[#1B1B1F] px-3 py-2 text-sm text-neutral-100 focus:border-amber-400/70 focus:outline-none"
                   >
                     <option value="bank_transfer">Bank Transfer</option>
                     <option value="cash">Cash</option>
@@ -1014,7 +1014,7 @@ export default function QuotationBuilder({
                 <div>
                   <label
                     htmlFor="pay_ref"
-                    className="block text-[11px] uppercase tracking-wider text-stone-500 dark:text-neutral-500 mb-1"
+                    className="block text-[11px] uppercase tracking-wider text-neutral-500 mb-1"
                   >
                     Reference No (optional)
                   </label>
@@ -1024,13 +1024,13 @@ export default function QuotationBuilder({
                     value={paymentRef}
                     onChange={(e) => setPaymentRef(e.target.value)}
                     placeholder="e.g. TXN-98421"
-                    className="w-full rounded-lg border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 px-3 py-2 text-sm text-stone-900 dark:text-neutral-100 focus:border-amber-400/70 focus:outline-none"
+                    className="w-full rounded-lg border border-white/10 bg-[#1B1B1F] px-3 py-2 text-sm text-neutral-100 focus:border-amber-400/70 focus:outline-none"
                   />
                 </div>
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="pay_date"
-                    className="block text-[11px] uppercase tracking-wider text-stone-500 dark:text-neutral-500 mb-1"
+                    className="block text-[11px] uppercase tracking-wider text-neutral-500 mb-1"
                   >
                     Paid At (optional, defaults to now)
                   </label>
@@ -1039,14 +1039,14 @@ export default function QuotationBuilder({
                     type="datetime-local"
                     value={paymentDate}
                     onChange={(e) => setPaymentDate(e.target.value)}
-                    className="w-full rounded-lg border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 px-3 py-2 text-sm text-stone-900 dark:text-neutral-100 focus:border-amber-400/70 focus:outline-none [color-scheme:dark]"
+                    className="w-full rounded-lg border border-white/10 bg-[#1B1B1F] px-3 py-2 text-sm text-neutral-100 focus:border-amber-400/70 focus:outline-none [color-scheme:dark]"
                   />
                 </div>
               </div>
               <button
                 type="submit"
                 disabled={isRecordingPayment}
-                className="rounded-xl bg-amber-400 px-4 py-2 text-xs font-semibold text-neutral-950 hover:bg-amber-300 transition-colors cursor-pointer disabled:opacity-60"
+                className="rounded-xl bg-[#D4AF37] px-4 py-2 text-xs font-semibold text-neutral-950 hover:bg-[#e0be4f] transition-colors cursor-pointer disabled:opacity-60"
               >
                 {isRecordingPayment ? 'Recording...' : 'Record Payment (LKR)'}
               </button>
@@ -1054,23 +1054,23 @@ export default function QuotationBuilder({
 
             {payments.length > 0 && (
               <div className="space-y-2">
-                <h3 className="text-xs font-medium uppercase tracking-wider text-stone-600 dark:text-neutral-400">
+                <h3 className="text-xs font-medium uppercase tracking-wider text-neutral-400">
                   Payment History
                 </h3>
-                <ul className="divide-y divide-stone-200 dark:divide-neutral-800/80 rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-100/80 dark:bg-neutral-950/40">
+                <ul className="divide-y divide-white/10 rounded-xl border border-white/10 bg-[#141417]">
                   {payments.map((payment) => (
                     <li
                       key={payment.id}
                       className="flex items-center justify-between gap-3 px-4 py-3 text-xs"
                     >
                       <div>
-                        <p className="font-medium text-stone-800 dark:text-neutral-200 capitalize">
+                        <p className="font-medium text-neutral-200 capitalize">
                           {payment.notes
                             ? payment.notes.replace('Payment type: ', '')
                             : 'Payment'}{' '}
                           &bull; {payment.payment_method.replaceAll('_', ' ')}
                         </p>
-                        <p className="text-stone-500 dark:text-neutral-500">
+                        <p className="text-neutral-500">
                           {formatColomboDisplay(payment.paid_at)}
                           {payment.reference_no
                             ? ` • Ref: ${payment.reference_no}`

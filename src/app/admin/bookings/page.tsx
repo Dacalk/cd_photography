@@ -1,11 +1,12 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/app/lib/supabase/server'
 import { createAdminClient } from '@/app/lib/supabase/admin'
-import BrandLogo from '../../components/BrandLogo'
-import AdminNav from '../AdminNav'
 import PageLoader from '../../components/PageLoader'
+
+export const dynamic = 'force-dynamic'
 
 interface BookingsPageProps {
   searchParams: Promise<{ status?: string | string[] }>
@@ -32,26 +33,19 @@ function formatColomboDateTime(value: string): string {
 function getStatusBadgeClass(status: string): string {
   switch (status.toLowerCase()) {
     case 'confirmed':
-      return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+      return 'border-[#34D399]/30 bg-[#34D399]/10 text-[#34D399]'
     case 'pending':
-      return 'border-amber-400/30 bg-amber-400/10 text-amber-300'
+      return 'border-[#FBBF24]/30 bg-[#FBBF24]/10 text-[#FBBF24]'
     case 'quoted':
-      return 'border-sky-500/30 bg-sky-500/10 text-sky-300'
+      return 'border-[#C5B37F]/30 bg-[#C5B37F]/10 text-[#C5B37F]'
     case 'completed':
-      return 'border-neutral-600 bg-neutral-800/70 text-stone-800 dark:text-neutral-200'
+      return 'border-[#2A2A32] bg-[#141416] text-[#9E9EA8]'
     case 'cancelled':
     case 'rejected':
-      return 'border-red-500/30 bg-red-500/10 text-red-300'
+      return 'border-[#FB7185]/30 bg-[#FB7185]/10 text-[#FB7185]'
     default:
-      return 'border-stone-300 dark:border-neutral-700 bg-neutral-800/60 text-stone-700 dark:text-neutral-300'
+      return 'border-[#2A2A32] bg-[#141416] text-[#9E9EA8]'
   }
-}
-
-async function signOut() {
-  'use server'
-  const serverSupabase = await createClient()
-  await serverSupabase.auth.signOut()
-  redirect('/login')
 }
 
 async function AllBookingsContent({ searchParams }: BookingsPageProps) {
@@ -209,199 +203,157 @@ async function AllBookingsContent({ searchParams }: BookingsPageProps) {
   ]
 
   return (
-    <>
-      <header className="sticky top-0 z-20 border-b border-stone-200 dark:border-neutral-800/80 bg-white/90 dark:bg-neutral-950/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
-          <div className="flex items-center gap-3 min-w-0">
+    <div className="mx-auto w-full max-w-7xl space-y-6 px-4 sm:px-6 py-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">
+            Bookings Directory
+          </p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#EAE6DF]">
+            All Booking Requests
+          </h1>
+        </div>
+        <span className="font-mono text-xs font-medium tabular-nums text-[#9E9EA8]">
+          {filteredBookings.length}{' '}
+          {filteredBookings.length === 1 ? 'booking' : 'bookings'} shown
+        </span>
+      </div>
+
+      {bookingsResult.error && (
+        <div
+          role="alert"
+          className="rounded-xl border border-[#FB7185]/30 bg-[#FB7185]/10 px-4 py-3 text-sm text-[#FB7185]"
+        >
+          Error loading bookings: {bookingsResult.error.message}
+        </div>
+      )}
+
+      {/* Status Filter Pills */}
+      <div className="flex flex-wrap gap-2">
+        {filterTabs.map((tab) => {
+          const isActive = activeFilter === tab.key
+          return (
             <Link
-              href="/"
-              aria-label="Charitha Dissanayaka Photography Home"
+              key={tab.key}
+              href={tab.href}
+              className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium transition-colors ${
+                isActive
+                  ? 'border-[#D4AF37]/60 bg-[#D4AF37]/15 text-[#E5B94C]'
+                  : 'border-[#2A2A32] bg-[#1C1C21] text-[#9E9EA8] hover:border-[#D4AF37]/40 hover:text-[#EAE6DF]'
+              }`}
             >
-              <BrandLogo />
-            </Link>
-            <div className="min-w-0">
-              <h1 className="truncate text-lg font-semibold tracking-tight text-stone-900 dark:text-neutral-100">
-                Studio Command Center
-              </h1>
-              <p className="truncate text-xs text-stone-600 dark:text-neutral-400">
-                Signed in as{' '}
-                <span className="text-stone-800 dark:text-neutral-200">{user.email}</span>
-              </p>
-            </div>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-3">
-            <form action={signOut}>
-              <button
-                type="submit"
-                className="rounded-lg border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 px-3.5 py-2 text-xs font-medium text-stone-800 dark:text-neutral-200 hover:border-amber-400/50 hover:text-amber-400 transition-colors cursor-pointer"
-              >
-                Sign Out
-              </button>
-            </form>
-          </div>
-        </div>
-      </header>
-
-      <AdminNav />
-
-      <main className="mx-auto max-w-6xl px-6 py-10 space-y-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-widest text-amber-400">
-              Bookings Directory
-            </p>
-            <h2 className="mt-1 text-2xl font-semibold tracking-tight text-stone-900 dark:text-neutral-100">
-              All Booking Requests
-            </h2>
-          </div>
-          <span className="text-xs text-stone-600 dark:text-neutral-400">
-            {filteredBookings.length}{' '}
-            {filteredBookings.length === 1 ? 'booking' : 'bookings'} shown
-          </span>
-        </div>
-
-        {bookingsResult.error && (
-          <div
-            role="alert"
-            className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300"
-          >
-            Error loading bookings: {bookingsResult.error.message}
-          </div>
-        )}
-
-        {/* Status Filter Tabs */}
-        <div className="flex flex-wrap gap-2">
-          {filterTabs.map((tab) => {
-            const isActive = activeFilter === tab.key
-            return (
-              <Link
-                key={tab.key}
-                href={tab.href}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-medium transition-colors border ${
+              <span>{tab.label}</span>
+              <span
+                className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${
                   isActive
-                    ? 'border-amber-400/40 bg-amber-400/15 text-amber-300'
-                    : 'border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 text-stone-600 dark:text-neutral-400 hover:text-neutral-100 hover:border-neutral-700'
+                    ? 'bg-[#D4AF37]/20 text-[#E5B94C]'
+                    : 'bg-[#141416] text-[#9E9EA8]'
                 }`}
               >
-                <span>{tab.label}</span>
-                <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] ${
-                    isActive
-                      ? 'bg-amber-400/20 text-amber-200'
-                      : 'bg-neutral-800 text-stone-600 dark:text-neutral-400'
-                  }`}
-                >
-                  {tab.count}
-                </span>
-              </Link>
-            )
-          })}
-        </div>
+                {tab.count}
+              </span>
+            </Link>
+          )
+        })}
+      </div>
 
-        {/* Bookings Table */}
-        <section className="rounded-2xl border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 overflow-hidden">
-          {filteredBookings.length === 0 ? (
-            <div className="px-6 py-12 text-center text-sm text-stone-500 dark:text-neutral-500">
-              No bookings match this filter.
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-stone-200 dark:border-neutral-800/80 bg-stone-100/80 dark:bg-neutral-950/40 text-xs uppercase tracking-wider text-stone-600 dark:text-neutral-400">
-                  <tr>
-                    <th className="px-6 py-3 font-medium">Client</th>
-                    <th className="px-6 py-3 font-medium">
-                      Service &amp; Shoot
-                    </th>
-                    <th className="px-6 py-3 font-medium">
-                      Date &amp; Venue
-                    </th>
-                    <th className="px-6 py-3 font-medium text-right">
-                      Quoted Total
-                    </th>
-                    <th className="px-6 py-3 font-medium">Status</th>
-                    <th className="px-6 py-3 font-medium text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-stone-200 dark:divide-neutral-800/70">
-                  {filteredBookings.map((booking) => (
-                    <tr
-                      key={booking.id}
-                      className="hover:bg-neutral-800/25 transition-colors"
-                    >
-                      <td className="px-6 py-4">
-                        <Link
-                          href={`/admin/bookings/${booking.id}`}
-                          className="font-medium text-stone-900 dark:text-neutral-100 hover:text-amber-300 transition-colors"
-                        >
-                          {booking.client_name}
-                        </Link>
-                        <p className="text-xs text-stone-600 dark:text-neutral-400">
-                          {booking.client_email}
+      {/* Bookings Table */}
+      <section className="overflow-hidden rounded-2xl border border-[#2A2A32] bg-[#1C1C21]">
+        {filteredBookings.length === 0 ? (
+          <div className="px-6 py-12 text-center text-sm text-[#9E9EA8]">
+            No bookings match this filter.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[780px] text-left text-sm">
+              <thead className="border-b border-[#2A2A32] bg-[#141416]/60 text-[11px] font-semibold uppercase tracking-wider text-[#9E9EA8]">
+                <tr>
+                  <th className="px-6 py-3.5">Client</th>
+                  <th className="px-6 py-3.5">Service &amp; Shoot</th>
+                  <th className="px-6 py-3.5">Date &amp; Venue</th>
+                  <th className="px-6 py-3.5 text-right">Quoted Total</th>
+                  <th className="px-6 py-3.5">Status</th>
+                  <th className="px-6 py-3.5 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#2A2A32]">
+                {filteredBookings.map((booking) => (
+                  <tr
+                    key={booking.id}
+                    className="transition-colors hover:bg-white/[0.02]"
+                  >
+                    <td className="px-6 py-5">
+                      <Link
+                        href={`/admin/bookings/${booking.id}`}
+                        className="font-semibold text-[#EAE6DF] transition-colors hover:text-[#E5B94C]"
+                      >
+                        {booking.client_name}
+                      </Link>
+                      <p className="mt-0.5 font-mono text-xs text-[#9E9EA8]">
+                        {booking.client_email}
+                      </p>
+                      {booking.client_phone && (
+                        <p className="mt-0.5 font-mono text-[11px] text-[#9E9EA8]/80">
+                          {booking.client_phone}
                         </p>
-                        {booking.client_phone && (
-                          <p className="text-xs text-stone-500 dark:text-neutral-500">
-                            {booking.client_phone}
-                          </p>
-                        )}
-                      </td>
-                      <td className="px-6 py-4">
-                        <p className="font-medium text-stone-800 dark:text-neutral-200">
-                          {booking.service_name}
-                        </p>
-                        <p className="text-xs text-stone-600 dark:text-neutral-400">
-                          {booking.event_title}
-                        </p>
-                      </td>
-                      <td className="px-6 py-4">
-                        <p className="text-stone-800 dark:text-neutral-200 whitespace-nowrap">
-                          {booking.date_display}
-                        </p>
-                        <p className="text-xs text-stone-600 dark:text-neutral-400">
-                          {booking.location}
-                        </p>
-                      </td>
-                      <td className="px-6 py-4 text-right font-medium text-stone-800 dark:text-neutral-200 whitespace-nowrap">
-                        {booking.quoted_total !== null
-                          ? formatLkr(booking.quoted_total)
-                          : '—'}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span
-                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${getStatusBadgeClass(
-                            booking.status
-                          )}`}
-                        >
-                          {booking.status}
+                      )}
+                    </td>
+                    <td className="px-6 py-5">
+                      <p className="font-semibold text-[#EAE6DF]">
+                        {booking.event_title}
+                      </p>
+                      <p className="mt-0.5 text-xs text-[#9E9EA8]">
+                        {booking.service_name}
+                      </p>
+                    </td>
+                    <td className="px-6 py-5">
+                      <p className="whitespace-nowrap text-[#EAE6DF]">
+                        {booking.date_display}
+                      </p>
+                      <p className="mt-0.5 text-xs text-[#9E9EA8]">
+                        {booking.location}
+                      </p>
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-5 text-right font-mono font-semibold tabular-nums text-[#EAE6DF]">
+                      {booking.quoted_total !== null
+                        ? formatLkr(booking.quoted_total)
+                        : '—'}
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-5">
+                      <span
+                        className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium capitalize ${getStatusBadgeClass(
+                          booking.status
+                        )}`}
+                      >
+                        {booking.status}
+                      </span>
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-5 text-right">
+                      <Link
+                        href={`/admin/bookings/${booking.id}`}
+                        className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/60 bg-transparent px-4 py-1.5 text-sm text-[#EAE6DF] transition-colors hover:bg-[#D4AF37]/10"
+                      >
+                        <span>Review &amp; Quote</span>
+                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#D4AF37] text-[#141416]">
+                          <ArrowRight className="h-3 w-3" strokeWidth={2.25} />
                         </span>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-right">
-                        <Link
-                          href={`/admin/bookings/${booking.id}`}
-                          className="inline-flex items-center rounded-lg border border-stone-300 dark:border-neutral-700 bg-stone-100 dark:bg-neutral-950/70 px-3 py-1.5 text-xs font-medium text-amber-400 hover:border-amber-400/50 hover:bg-amber-400/10 transition-colors"
-                        >
-                          Review &amp; Quote &rarr;
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-      </main>
-    </>
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </div>
   )
 }
 
 export default function AllBookingsPage({ searchParams }: BookingsPageProps) {
   return (
-    <div className="min-h-screen bg-stone-50 dark:bg-neutral-950 text-stone-900 dark:text-neutral-100">
-      <Suspense fallback={<PageLoader label="Loading bookings directory..." />}>
-        <AllBookingsContent searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <Suspense fallback={<PageLoader label="Loading bookings directory..." />}>
+      <AllBookingsContent searchParams={searchParams} />
+    </Suspense>
   )
 }

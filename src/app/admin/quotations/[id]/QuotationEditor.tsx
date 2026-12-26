@@ -1,8 +1,9 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { useState, useTransition, type FormEvent } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { Loader2, Plus, Printer, Save, Trash2, X } from 'lucide-react'
 import {
   updateStandaloneQuotation,
   deleteStandaloneQuotation,
@@ -39,6 +40,7 @@ export default function QuotationEditor({
   initialData: StandaloneQuotationRecord
 }) {
   const router = useRouter()
+  const [isDeleting, startDelete] = useTransition()
 
   const [quotationNumber, setQuotationNumber] = useState(
     initialData.quotation_number
@@ -148,18 +150,21 @@ export default function QuotationEditor({
     }
   }
 
-  async function handleDelete() {
+  function handleDelete() {
     if (!window.confirm('Delete this quotation?')) return
-    setIsBusy(true)
-    const result = await deleteStandaloneQuotation(initialData.id)
-    if (result.success) {
-      router.push('/admin/quotations')
-      router.refresh()
-    } else {
-      setFeedback({ type: 'error', text: result.error })
-      setIsBusy(false)
-    }
+    startDelete(async () => {
+      const result = await deleteStandaloneQuotation(initialData.id)
+      if (result.success) {
+        router.push('/admin/quotations')
+        router.refresh()
+      } else {
+        setFeedback({ type: 'error', text: result.error })
+      }
+    })
   }
+
+  const inputClass =
+    'w-full rounded-xl border border-[#2A2A32] bg-[#141416] px-3 py-2 text-sm text-[#EAE6DF] placeholder:text-[#9E9EA8]/60 focus:border-[#D4AF37]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/40'
 
   return (
     <form onSubmit={handleSave} className="space-y-6">
@@ -168,57 +173,72 @@ export default function QuotationEditor({
           role="alert"
           className={`rounded-xl border px-4 py-3 text-sm ${
             feedback.type === 'success'
-              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-              : 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-300'
+              ? 'border-[#34D399]/30 bg-[#34D399]/10 text-[#34D399]'
+              : 'border-[#FB7185]/30 bg-[#FB7185]/10 text-[#FB7185]'
           }`}
         >
           {feedback.text}
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href="/admin/quotations"
-          className="rounded-lg border border-stone-300 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-3.5 py-2 text-xs font-medium text-stone-700 dark:text-neutral-200 hover:border-amber-500/50 transition-colors"
-        >
-          &larr; All Quotations
-        </Link>
+      {/* Clean Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">
+            Standalone Proposal
+          </p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#EAE6DF]">
+            Quotation Builder &bull;{' '}
+            <span className="font-mono text-[#E5B94C]">{quotationNumber}</span>
+          </h1>
+        </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             href={`/admin/quotations/${initialData.id}/print`}
-            className="rounded-xl border border-amber-500/40 bg-amber-400/10 px-4 py-2 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-400 hover:text-neutral-950 transition-colors"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-4 py-2 text-xs font-semibold text-[#E5B94C] hover:bg-[#D4AF37] hover:text-[#141416] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/70"
           >
-            Print / Save A5 PDF ↗
+            <Printer className="h-3.5 w-3.5" strokeWidth={2} />
+            Print / Save A5 PDF &#8599;
           </Link>
           <button
             type="submit"
-            disabled={isBusy}
-            className="rounded-xl bg-amber-400 px-5 py-2 text-xs font-semibold text-neutral-950 hover:bg-amber-300 transition-colors cursor-pointer disabled:opacity-60"
+            disabled={isBusy || isDeleting}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-[#D4AF37] px-5 py-2 text-xs font-semibold text-[#141416] hover:bg-[#E5B94C] transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/70"
           >
+            {isBusy ? (
+              <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" />
+            ) : (
+              <Save className="h-3.5 w-3.5" strokeWidth={2} />
+            )}
             {isBusy ? 'Saving...' : 'Save Quotation'}
           </button>
           <button
             type="button"
-            disabled={isBusy}
+            disabled={isBusy || isDeleting}
             onClick={handleDelete}
-            className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2 text-xs font-medium text-red-600 dark:text-red-300 hover:bg-red-500/20 cursor-pointer"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#FB7185]/30 bg-[#FB7185]/10 px-3.5 py-2 text-xs font-medium text-[#FB7185] hover:bg-[#FB7185]/20 transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FB7185]/60"
           >
-            Delete
+            {isDeleting ? (
+              <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" />
+            ) : (
+              <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+            )}
+            {isDeleting ? 'Deleting...' : 'Delete'}
           </button>
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12 items-start">
-        {/* Left: Client & Quote Metadata */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+        {/* Left: Quote Metadata & Prepared For */}
         <div className="lg:col-span-5 space-y-6">
-          <section className="rounded-2xl border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 p-6 space-y-4">
-            <h3 className="text-sm font-semibold text-stone-900 dark:text-neutral-100">
+          <section className="rounded-2xl border border-[#2A2A32] bg-[#1C1C21] p-6 space-y-4">
+            <h2 className="text-xs font-semibold uppercase tracking-widest text-[#D4AF37]">
               Quote Metadata
-            </h3>
+            </h2>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-[11px] uppercase tracking-wider text-stone-500 dark:text-neutral-400 mb-1">
+                <label className="block text-[11px] uppercase tracking-wider text-[#9E9EA8] mb-1">
                   Quote # *
                 </label>
                 <input
@@ -226,11 +246,11 @@ export default function QuotationEditor({
                   required
                   value={quotationNumber}
                   onChange={(e) => setQuotationNumber(e.target.value)}
-                  className="w-full rounded-xl border border-stone-300 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950 px-3 py-2 text-sm font-mono text-stone-900 dark:text-neutral-100"
+                  className={`${inputClass} font-mono`}
                 />
               </div>
               <div>
-                <label className="block text-[11px] uppercase tracking-wider text-stone-500 dark:text-neutral-400 mb-1">
+                <label className="block text-[11px] uppercase tracking-wider text-[#9E9EA8] mb-1">
                   Status
                 </label>
                 <select
@@ -238,7 +258,7 @@ export default function QuotationEditor({
                   onChange={(e) =>
                     setStatus(e.target.value as 'Draft' | 'Sent' | 'Accepted')
                   }
-                  className="w-full rounded-xl border border-stone-300 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950 px-3 py-2 text-sm text-stone-900 dark:text-neutral-100"
+                  className={inputClass}
                 >
                   <option value="Draft">Draft</option>
                   <option value="Sent">Sent</option>
@@ -246,7 +266,7 @@ export default function QuotationEditor({
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] uppercase tracking-wider text-stone-500 dark:text-neutral-400 mb-1">
+                <label className="block text-[11px] uppercase tracking-wider text-[#9E9EA8] mb-1">
                   Quote Date
                 </label>
                 <input
@@ -254,11 +274,11 @@ export default function QuotationEditor({
                   value={quoteDate}
                   onChange={(e) => setQuoteDate(e.target.value)}
                   placeholder="DD-MM-YYYY"
-                  className="w-full rounded-xl border border-stone-300 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950 px-3 py-2 text-sm text-stone-900 dark:text-neutral-100"
+                  className={`${inputClass} font-mono`}
                 />
               </div>
               <div>
-                <label className="block text-[11px] uppercase tracking-wider text-stone-500 dark:text-neutral-400 mb-1">
+                <label className="block text-[11px] uppercase tracking-wider text-[#9E9EA8] mb-1">
                   Session Date
                 </label>
                 <input
@@ -266,11 +286,11 @@ export default function QuotationEditor({
                   value={sessionDate}
                   onChange={(e) => setSessionDate(e.target.value)}
                   placeholder="DD-MM-YYYY"
-                  className="w-full rounded-xl border border-stone-300 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950 px-3 py-2 text-sm text-stone-900 dark:text-neutral-100"
+                  className={`${inputClass} font-mono`}
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-[11px] uppercase tracking-wider text-stone-500 dark:text-neutral-400 mb-1">
+                <label className="block text-[11px] uppercase tracking-wider text-[#9E9EA8] mb-1">
                   Valid Until
                 </label>
                 <input
@@ -278,19 +298,19 @@ export default function QuotationEditor({
                   value={validUntil}
                   onChange={(e) => setValidUntil(e.target.value)}
                   placeholder="e.g. 30-12-2026"
-                  className="w-full rounded-xl border border-stone-300 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950 px-3 py-2 text-sm text-stone-900 dark:text-neutral-100"
+                  className={`${inputClass} font-mono`}
                 />
               </div>
             </div>
           </section>
 
-          <section className="rounded-2xl border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 p-6 space-y-4">
-            <h3 className="text-sm font-semibold text-stone-900 dark:text-neutral-100">
+          <section className="rounded-2xl border border-[#2A2A32] bg-[#1C1C21] p-6 space-y-4">
+            <h2 className="text-xs font-semibold uppercase tracking-widest text-[#D4AF37]">
               Prepared For
-            </h3>
+            </h2>
             <div className="space-y-3">
               <div>
-                <label className="block text-[11px] uppercase tracking-wider text-stone-500 dark:text-neutral-400 mb-1">
+                <label className="block text-[11px] uppercase tracking-wider text-[#9E9EA8] mb-1">
                   Client Name *
                 </label>
                 <input
@@ -298,11 +318,11 @@ export default function QuotationEditor({
                   required
                   value={clientName}
                   onChange={(e) => setClientName(e.target.value)}
-                  className="w-full rounded-xl border border-stone-300 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950 px-3 py-2 text-sm text-stone-900 dark:text-neutral-100"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="block text-[11px] uppercase tracking-wider text-stone-500 dark:text-neutral-400 mb-1">
+                <label className="block text-[11px] uppercase tracking-wider text-[#9E9EA8] mb-1">
                   Location / University
                 </label>
                 <input
@@ -310,30 +330,30 @@ export default function QuotationEditor({
                   value={clientLocation}
                   onChange={(e) => setClientLocation(e.target.value)}
                   placeholder="e.g. NSBM Green University"
-                  className="w-full rounded-xl border border-stone-300 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950 px-3 py-2 text-sm text-stone-900 dark:text-neutral-100"
+                  className={inputClass}
                 />
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block text-[11px] uppercase tracking-wider text-stone-500 dark:text-neutral-400 mb-1">
+                  <label className="block text-[11px] uppercase tracking-wider text-[#9E9EA8] mb-1">
                     Phone
                   </label>
                   <input
                     type="text"
                     value={clientPhone}
                     onChange={(e) => setClientPhone(e.target.value)}
-                    className="w-full rounded-xl border border-stone-300 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950 px-3 py-2 text-sm text-stone-900 dark:text-neutral-100"
+                    className={`${inputClass} font-mono`}
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] uppercase tracking-wider text-stone-500 dark:text-neutral-400 mb-1">
+                  <label className="block text-[11px] uppercase tracking-wider text-[#9E9EA8] mb-1">
                     Email
                   </label>
                   <input
                     type="email"
                     value={clientEmail}
                     onChange={(e) => setClientEmail(e.target.value)}
-                    className="w-full rounded-xl border border-stone-300 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950 px-3 py-2 text-sm text-stone-900 dark:text-neutral-100"
+                    className={`${inputClass} font-mono`}
                   />
                 </div>
               </div>
@@ -343,17 +363,18 @@ export default function QuotationEditor({
 
         {/* Right: Line Items, Totals & Notes */}
         <div className="lg:col-span-7 space-y-6">
-          <section className="rounded-2xl border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 p-6 space-y-5">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-stone-900 dark:text-neutral-100">
+          <section className="rounded-2xl border border-[#2A2A32] bg-[#1C1C21] p-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold text-[#EAE6DF]">
                 Line Items (LKR)
-              </h3>
+              </h2>
               <button
                 type="button"
                 onClick={addItem}
-                className="rounded-lg border border-amber-500/40 bg-amber-400/10 px-3 py-1.5 text-xs font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-400/20 cursor-pointer"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1.5 text-xs font-semibold text-[#E5B94C] hover:bg-[#D4AF37]/20 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/70"
               >
-                + Add Item
+                <Plus className="h-3.5 w-3.5" strokeWidth={2} />
+                Add Item
               </button>
             </div>
 
@@ -361,10 +382,10 @@ export default function QuotationEditor({
               {items.map((item) => (
                 <div
                   key={item.id}
-                  className="grid grid-cols-12 gap-2.5 items-center rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950/60 p-3"
+                  className="grid grid-cols-12 gap-2.5 items-center rounded-xl border border-[#2A2A32] bg-[#141416] p-3"
                 >
-                  <div className="col-span-2">
-                    <label className="block text-[10px] uppercase text-stone-500 dark:text-neutral-400 mb-1">
+                  <div className="col-span-3 sm:col-span-2">
+                    <label className="block text-[10px] uppercase text-[#9E9EA8] mb-1">
                       QTY
                     </label>
                     <input
@@ -374,11 +395,11 @@ export default function QuotationEditor({
                       onChange={(e) =>
                         updateItem(item.id, 'qty', e.target.value)
                       }
-                      className="w-full rounded-lg border border-stone-300 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-2.5 py-1.5 text-xs font-mono text-stone-900 dark:text-neutral-100"
+                      className="w-full rounded-lg border border-[#2A2A32] bg-[#1C1C21] px-2.5 py-1.5 text-xs font-mono tabular-nums text-[#EAE6DF] focus:border-[#D4AF37]/70 focus:outline-none"
                     />
                   </div>
-                  <div className="col-span-6">
-                    <label className="block text-[10px] uppercase text-stone-500 dark:text-neutral-400 mb-1">
+                  <div className="col-span-9 sm:col-span-6">
+                    <label className="block text-[10px] uppercase text-[#9E9EA8] mb-1">
                       Description
                     </label>
                     <input
@@ -387,11 +408,11 @@ export default function QuotationEditor({
                       onChange={(e) =>
                         updateItem(item.id, 'description', e.target.value)
                       }
-                      className="w-full rounded-lg border border-stone-300 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-2.5 py-1.5 text-xs text-stone-900 dark:text-neutral-100"
+                      className="w-full rounded-lg border border-[#2A2A32] bg-[#1C1C21] px-2.5 py-1.5 text-xs text-[#EAE6DF] focus:border-[#D4AF37]/70 focus:outline-none"
                     />
                   </div>
-                  <div className="col-span-3">
-                    <label className="block text-[10px] uppercase text-stone-500 dark:text-neutral-400 mb-1">
+                  <div className="col-span-10 sm:col-span-3">
+                    <label className="block text-[10px] uppercase text-[#9E9EA8] mb-1">
                       Amount (LKR)
                     </label>
                     <input
@@ -402,17 +423,17 @@ export default function QuotationEditor({
                       onChange={(e) =>
                         updateItem(item.id, 'amount', e.target.value)
                       }
-                      className="w-full rounded-lg border border-stone-300 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-2.5 py-1.5 text-xs font-mono text-right text-stone-900 dark:text-neutral-100"
+                      className="w-full rounded-lg border border-[#2A2A32] bg-[#1C1C21] px-2.5 py-1.5 text-xs font-mono tabular-nums text-right text-[#EAE6DF] focus:border-[#D4AF37]/70 focus:outline-none"
                     />
                   </div>
-                  <div className="col-span-1 pt-4 text-center">
+                  <div className="col-span-2 sm:col-span-1 pt-4 text-center">
                     <button
                       type="button"
                       onClick={() => removeItem(item.id)}
-                      className="text-sm text-red-500 hover:text-red-400 cursor-pointer"
-                      title="Remove item"
+                      aria-label="Remove item"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#FB7185] hover:bg-[#FB7185]/15 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FB7185]/60"
                     >
-                      &times;
+                      <X className="h-4 w-4" strokeWidth={2} />
                     </button>
                   </div>
                 </div>
@@ -421,7 +442,7 @@ export default function QuotationEditor({
 
             <div className="grid gap-4 sm:grid-cols-2 pt-2">
               <div>
-                <label className="block text-[11px] uppercase tracking-wider text-stone-500 dark:text-neutral-400 mb-1">
+                <label className="block text-[11px] uppercase tracking-wider text-[#9E9EA8] mb-1">
                   Advance / Deposit (LKR)
                 </label>
                 <input
@@ -430,29 +451,29 @@ export default function QuotationEditor({
                   step="0.01"
                   value={advanceAmount}
                   onChange={(e) => setAdvanceAmount(e.target.value)}
-                  className="w-full rounded-xl border border-stone-300 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950 px-3 py-2 text-sm font-mono text-stone-900 dark:text-neutral-100"
+                  className={`${inputClass} font-mono tabular-nums`}
                 />
               </div>
-              <div className="rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950/60 p-4 space-y-1.5 text-xs">
-                <div className="flex justify-between text-stone-600 dark:text-neutral-400">
+              <div className="rounded-xl border border-[#2A2A32] bg-[#141416] p-4 space-y-1.5 text-xs">
+                <div className="flex justify-between text-[#9E9EA8]">
                   <span>Subtotal</span>
-                  <span className="font-mono tabular-nums">
+                  <span className="font-mono tabular-nums text-[#EAE6DF]">
                     LKR {formatAmount(subtotal)}
                   </span>
                 </div>
-                <div className="flex justify-between text-stone-600 dark:text-neutral-400">
+                <div className="flex justify-between text-[#9E9EA8]">
                   <span>Advance / Deposit</span>
-                  <span className="font-mono tabular-nums">
+                  <span className="font-mono tabular-nums text-[#EAE6DF]">
                     LKR {formatAmount(advanceNum)}
                   </span>
                 </div>
-                <div className="flex justify-between border-t border-stone-300 dark:border-neutral-800 pt-1.5 text-sm font-semibold text-amber-600 dark:text-amber-400">
+                <div className="flex justify-between border-t border-[#2A2A32] pt-1.5 text-sm font-semibold text-[#D4AF37]">
                   <span>Balance Due</span>
                   <span className="font-mono tabular-nums">
                     LKR {formatAmount(balanceDue)}
                   </span>
                 </div>
-                <div className="flex justify-between text-[11px] text-stone-500 dark:text-neutral-500">
+                <div className="flex justify-between text-[11px] text-[#9E9EA8]">
                   <span>Total Package</span>
                   <span className="font-mono tabular-nums">
                     {formatTwoDigit(totalPackage)}
@@ -462,14 +483,14 @@ export default function QuotationEditor({
             </div>
 
             <div>
-              <label className="block text-[11px] uppercase tracking-wider text-stone-500 dark:text-neutral-400 mb-1">
+              <label className="block text-[11px] uppercase tracking-wider text-[#9E9EA8] mb-1">
                 Notes &amp; Payment Information
               </label>
               <textarea
                 rows={3}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full rounded-xl border border-stone-300 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950 px-3.5 py-2.5 text-xs text-stone-900 dark:text-neutral-100"
+                className={inputClass}
               />
             </div>
           </section>
