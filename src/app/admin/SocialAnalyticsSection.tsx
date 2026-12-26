@@ -264,7 +264,10 @@ export default function SocialAnalyticsSection({
     hoverIndex !== null ? dailySeries[hoverIndex] ?? null : null
 
   return (
-    <section className="space-y-6 pt-4 border-t border-stone-200 dark:border-neutral-800/80">
+    <section
+      id="social-performance"
+      className="scroll-mt-24 space-y-6 pt-6 border-t border-white/10"
+    >
       {/* Header + Range Chips + Quick-Log Button */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>

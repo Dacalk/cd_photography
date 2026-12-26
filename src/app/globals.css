@@ -3,47 +3,236 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #fafaf9;
-  --foreground: #0c0a09;
-  --bg-canvas: #fafaf9;
-  --bg-surface: #ffffff;
-  --bg-surface-elevated: #f5f5f4;
-  --border-subtle: #e7e5e4;
-  --text-primary: #0c0a09;
-  --text-secondary: #57534e;
-  --accent-gold: #d97706;
+  --background: #F5F3EE;
+  --foreground: #141416;
+  --bg-canvas: #F5F3EE;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #EAE6DF;
+  --border-subtle: #E0DDD5;
+  --text-primary: #141416;
+  --text-secondary: #5E5E68;
+  --accent-gold: #D4AF37;
 }
 
 .dark {
-  --background: #0a0a0a;
-  --foreground: #fafafa;
-  --bg-canvas: #0a0a0a;
-  --bg-surface: #121212;
-  --bg-surface-elevated: #171717;
-  --border-subtle: #262626;
-  --text-primary: #fafafa;
-  --text-secondary: #a3a3a3;
-  --accent-gold: #fbbf24;
+  --background: #141416;
+  --foreground: #EAE6DF;
+  --bg-canvas: #141416;
+  --bg-surface: #1C1C21;
+  --bg-surface-elevated: #232329;
+  --border-subtle: #2A2A32;
+  --text-primary: #EAE6DF;
+  --text-secondary: #9E9EA8;
+  --accent-gold: #D4AF37;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-gold: #D4AF37;
+  --color-on-gold: #141416;
+  --color-ticker-bg: #EAE6DF;
+  --color-ticker-ink: #141416;
+  --color-light-canvas: #F5F3EE;
+  --color-light-surface: #FFFFFF;
+  --color-light-hairline: #E0DDD5;
+  --color-light-ink: #141416;
+  --color-light-muted: #5E5E68;
+  --color-dark-canvas: #141416;
+  --color-dark-surface: #1C1C21;
+  --color-dark-hairline: #2A2A32;
+  --color-dark-ink: #EAE6DF;
+  --color-dark-muted: #9E9EA8;
+  --font-sans: var(--font-inter), var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-plus-jakarta-sans), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-source-code-pro), ui-monospace, SFMono-Regular, monospace;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Light mode support for admin surfaces that use hardcoded dark palette classes.
+   Scoped away from permanently dark overlays/lightboxes marked with .always-dark */
+html:not(.dark) .bg-\[\#141416\]:not(.always-dark):not(.always-dark *),
+html:not(.dark) .bg-\[\#141416\]\/95:not(.always-dark):not(.always-dark *),
+html:not(.dark) .bg-\[\#141417\]:not(.always-dark):not(.always-dark *),
+html:not(.dark) .bg-\[\#141417\]\/95:not(.always-dark):not(.always-dark *) {
+  background-color: #F5F3EE;
+}
+html:not(.dark) .bg-\[\#1C1C21\]:not(.always-dark):not(.always-dark *),
+html:not(.dark) .bg-\[\#1B1B1F\]:not(.always-dark):not(.always-dark *),
+html:not(.dark) .bg-\[\#1B1B20\]:not(.always-dark):not(.always-dark *),
+html:not(.dark) .bg-\[\#18181B\]:not(.always-dark):not(.always-dark *) {
+  background-color: #FFFFFF;
+}
+html:not(.dark) .bg-\[\#232329\]:not(.always-dark):not(.always-dark *),
+html:not(.dark) .bg-\[\#1F1F24\]:not(.always-dark):not(.always-dark *),
+html:not(.dark) .bg-white\/5:not(.always-dark):not(.always-dark *),
+html:not(.dark) .bg-white\/10:not(.always-dark):not(.always-dark *) {
+  background-color: #EAE6DF;
+}
+html:not(.dark) .text-\[\#EAE6DF\]:not(.always-dark):not(.always-dark *),
+html:not(.dark) .text-neutral-100:not(.always-dark):not(.always-dark *),
+html:not(.dark) .text-neutral-200:not(.always-dark):not(.always-dark *) {
+  color: #141416;
+}
+html:not(.dark) .text-\[\#9E9EA8\]:not(.always-dark):not(.always-dark *),
+html:not(.dark) .text-neutral-300:not(.always-dark):not(.always-dark *),
+html:not(.dark) .text-neutral-400:not(.always-dark):not(.always-dark *) {
+  color: #5E5E68;
+}
+html:not(.dark) .border-\[\#2A2A32\]:not(.always-dark):not(.always-dark *),
+html:not(.dark) .border-white\/5:not(.always-dark):not(.always-dark *),
+html:not(.dark) .border-white\/10:not(.always-dark):not(.always-dark *),
+html:not(.dark) .border-white\/15:not(.always-dark):not(.always-dark *) {
+  border-color: #E0DDD5;
+}
+html:not(.dark) .divide-white\/5:not(.always-dark):not(.always-dark *) > :not(:last-child) {
+  border-color: #E0DDD5;
+}
+html:not(.dark) .hover\:bg-white\/5:hover:not(.always-dark):not(.always-dark *),
+html:not(.dark) .hover\:bg-white\/10:hover:not(.always-dark):not(.always-dark *),
+html:not(.dark) .hover\:bg-white\/\[0\.03\]:hover:not(.always-dark):not(.always-dark *) {
+  background-color: rgba(20, 20, 22, 0.05);
+}
+html:not(.dark) .hover\:text-\[\#EAE6DF\]:hover:not(.always-dark):not(.always-dark *),
+html:not(.dark) .hover\:text-white:hover:not(.always-dark):not(.always-dark *),
+html:not(.dark) .hover\:text-neutral-100:hover:not(.always-dark):not(.always-dark *) {
+  color: #141416;
+}
+
+.material-symbols-outlined {
+  display: block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* Seamless Scrolling Ticker */
+@keyframes marqueeScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 32s linear infinite;
+}
+.marquee-track:hover,
+.marquee-track-ltr:hover {
+  animation-play-state: paused;
+}
+
+@keyframes marqueeScrollLTR {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+.marquee-track-ltr {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: marqueeScrollLTR 28s linear infinite;
+}
+
+@keyframes caretBlink {
+  0%, 48% { opacity: 1; }
+  52%, 100% { opacity: 0.15; }
+}
+.hero-caret {
+  display: inline-block;
+  width: 3px;
+  height: 0.8em;
+  background-color: #D4AF37;
+  margin-left: 4px;
+  vertical-align: -0.04em;
+  animation: caretBlink 1.05s ease-in-out infinite;
+}
+
+/* Flickr-style Justified Photostream Grid */
+.photostream-justified {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  --row-height: 240px;
+}
+.photo-tile {
+  position: relative;
+  height: var(--row-height);
+  flex-grow: var(--ratio, 1);
+  flex-basis: calc(var(--ratio, 1) * var(--row-height));
+  overflow: hidden;
+  cursor: pointer;
+  transition: opacity 550ms ease, transform 550ms ease;
+}
+.photo-tile.is-dimmed {
+  opacity: 0.55;
+  transform: scale(0.99);
+}
+.photo-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (max-width: 639px) {
+  .photostream-justified {
+    --row-height: 155px;
+    gap: 4px;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .photostream-justified {
+    --row-height: 195px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .marquee-track-ltr { animation: none; }
+  .hero-caret { display: none; }
+  .photo-tile { transition: none !important; transform: none !important; }
+  .login-ken-burns { animation: none !important; }
+}
+
+/* Luxury Login Showcase Ken Burns */
+@keyframes kenBurnsSlow {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.06) translate3d(-1%, -0.5%, 0); }
+  100% { transform: scale(1) translate3d(0, 0, 0); }
+}
+.login-ken-burns {
+  animation: kenBurnsSlow 28s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Light & Dark Autofill Override for Login Inputs */
+.login-input:-webkit-autofill,
+.login-input:-webkit-autofill:hover,
+.login-input:-webkit-autofill:focus,
+.login-input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+  -webkit-text-fill-color: #141416 !important;
+  caret-color: #B08D1E;
+  transition: background-color 9999s ease-in-out 0s;
+}
+.dark .login-input:-webkit-autofill,
+.dark .login-input:-webkit-autofill:hover,
+.dark .login-input:-webkit-autofill:focus,
+.dark .login-input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #1B1B1F inset !important;
+  -webkit-text-fill-color: #F5F3EE !important;
+  caret-color: #D4AF37;
+  transition: background-color 9999s ease-in-out 0s;
 }
 
 .studio-loader {
