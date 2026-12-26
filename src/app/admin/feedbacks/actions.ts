@@ -27,6 +27,7 @@ async function requireAuthenticatedAdmin() {
 
 function revalidateFeedbackPaths() {
   revalidatePath('/')
+  revalidatePath('/reviews')
   revalidatePath('/admin/feedbacks')
 }
 
@@ -182,3 +183,4 @@ export async function deleteTestimonial(
   revalidateFeedbackPaths()
   return { success: true, message: 'Client feedback deleted.' }
 }
+

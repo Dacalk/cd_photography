@@ -123,8 +123,8 @@ export default function ScheduleManager({
           role="alert"
           className={`rounded-xl border px-4 py-3 text-sm ${
             feedback.type === 'success'
-              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-              : 'border-red-500/30 bg-red-500/10 text-red-300'
+              ? 'border-[#34D399]/30 bg-[#34D399]/10 text-[#34D399]'
+              : 'border-[#FB7185]/30 bg-[#FB7185]/10 text-[#FB7185]'
           }`}
         >
           {feedback.text}
@@ -134,11 +134,11 @@ export default function ScheduleManager({
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         {/* Left Column: Block Out Dates Form + Active Blocks */}
         <div className="lg:col-span-5 space-y-6">
-          <section className="rounded-2xl border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 p-6">
-            <h2 className="text-base font-semibold text-stone-900 dark:text-neutral-100">
+          <section className="rounded-2xl border border-[#2A2A32] bg-[#1C1C21] p-6">
+            <h2 className="text-base font-semibold text-[#EAE6DF]">
               Block Unavailable Dates
             </h2>
-            <p className="mt-1 text-xs text-stone-600 dark:text-neutral-400">
+            <p className="mt-1 text-xs text-[#9E9EA8]">
               Mark personal leave, university exams, or gear maintenance windows
               (Asia/Colombo, +05:30).
             </p>
@@ -147,9 +147,9 @@ export default function ScheduleManager({
               <div>
                 <label
                   htmlFor="block_title"
-                  className="block text-xs font-medium uppercase tracking-wider text-stone-600 dark:text-neutral-400 mb-1.5"
+                  className="block text-xs font-medium uppercase tracking-wider text-[#9E9EA8] mb-1.5"
                 >
-                  Title <span className="text-amber-400">*</span>
+                  Title <span className="text-[#D4AF37]">*</span>
                 </label>
                 <input
                   id="block_title"
@@ -158,16 +158,16 @@ export default function ScheduleManager({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. University Exams / Gear Maintenance"
-                  className="w-full rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950/80 px-3.5 py-2.5 text-sm text-stone-900 dark:text-neutral-100 placeholder:text-neutral-500 focus:border-amber-400/70 focus:outline-none"
+                  className="w-full rounded-xl border border-[#2A2A32] bg-[#141416] px-3.5 py-2.5 text-sm text-[#EAE6DF] placeholder:text-[#9E9EA8]/60 focus:border-[#D4AF37]/70 focus:outline-none"
                 />
               </div>
 
-              <label className="flex items-center gap-2.5 text-xs text-stone-700 dark:text-neutral-300 cursor-pointer select-none">
+              <label className="flex items-center gap-2.5 text-xs text-[#EAE6DF] cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={isFullDay}
                   onChange={(e) => setIsFullDay(e.target.checked)}
-                  className="h-4 w-4 rounded border-stone-300 dark:border-neutral-700 bg-stone-50 dark:bg-neutral-950 accent-amber-400"
+                  className="h-4 w-4 rounded border-[#2A2A32] bg-[#141416] accent-[#D4AF37]"
                 />
                 Block entire day (00:00 &ndash; 23:59)
               </label>
@@ -176,9 +176,9 @@ export default function ScheduleManager({
                 <div>
                   <label
                     htmlFor="block_full_date"
-                    className="block text-xs font-medium uppercase tracking-wider text-stone-600 dark:text-neutral-400 mb-1.5"
+                    className="block text-xs font-medium uppercase tracking-wider text-[#9E9EA8] mb-1.5"
                   >
-                    Date <span className="text-amber-400">*</span>
+                    Date <span className="text-[#D4AF37]">*</span>
                   </label>
                   <input
                     id="block_full_date"
@@ -186,7 +186,7 @@ export default function ScheduleManager({
                     required
                     value={fullDayDate}
                     onChange={(e) => setFullDayDate(e.target.value)}
-                    className="w-full rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950/80 px-3.5 py-2.5 text-sm text-stone-900 dark:text-neutral-100 focus:border-amber-400/70 focus:outline-none [color-scheme:dark]"
+                    className="w-full rounded-xl border border-[#2A2A32] bg-[#141416] px-3.5 py-2.5 text-sm text-[#EAE6DF] focus:border-[#D4AF37]/70 focus:outline-none [color-scheme:dark]"
                   />
                 </div>
               ) : (
@@ -194,9 +194,9 @@ export default function ScheduleManager({
                 <div>
                   <label
                     htmlFor="block_start"
-                    className="block text-xs font-medium uppercase tracking-wider text-stone-600 dark:text-neutral-400 mb-1.5"
+                    className="block text-xs font-medium uppercase tracking-wider text-[#9E9EA8] mb-1.5"
                   >
-                    Start <span className="text-amber-400">*</span>
+                    Start <span className="text-[#D4AF37]">*</span>
                   </label>
                   <input
                     id="block_start"
@@ -204,15 +204,15 @@ export default function ScheduleManager({
                     required
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
-                    className="w-full rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950/80 px-3 py-2.5 text-sm text-stone-900 dark:text-neutral-100 focus:border-amber-400/70 focus:outline-none [color-scheme:dark]"
+                    className="w-full rounded-xl border border-[#2A2A32] bg-[#141416] px-3 py-2.5 text-sm text-[#EAE6DF] focus:border-[#D4AF37]/70 focus:outline-none [color-scheme:dark]"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="block_end"
-                    className="block text-xs font-medium uppercase tracking-wider text-stone-600 dark:text-neutral-400 mb-1.5"
+                    className="block text-xs font-medium uppercase tracking-wider text-[#9E9EA8] mb-1.5"
                   >
-                    End <span className="text-amber-400">*</span>
+                    End <span className="text-[#D4AF37]">*</span>
                   </label>
                   <input
                     id="block_end"
@@ -220,7 +220,7 @@ export default function ScheduleManager({
                     required
                     value={endTime}
                     onChange={(e) => setEndTime(e.target.value)}
-                    className="w-full rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950/80 px-3 py-2.5 text-sm text-stone-900 dark:text-neutral-100 focus:border-amber-400/70 focus:outline-none [color-scheme:dark]"
+                    className="w-full rounded-xl border border-[#2A2A32] bg-[#141416] px-3 py-2.5 text-sm text-[#EAE6DF] focus:border-[#D4AF37]/70 focus:outline-none [color-scheme:dark]"
                   />
                 </div>
               </div>
@@ -229,10 +229,10 @@ export default function ScheduleManager({
               <div>
                 <label
                   htmlFor="block_reason"
-                  className="block text-xs font-medium uppercase tracking-wider text-stone-600 dark:text-neutral-400 mb-1.5"
+                  className="block text-xs font-medium uppercase tracking-wider text-[#9E9EA8] mb-1.5"
                 >
                   Reason / Notes{' '}
-                  <span className="text-stone-500 dark:text-neutral-500 font-normal">
+                  <span className="text-[#9E9EA8]/70 font-normal">
                     (optional)
                   </span>
                 </label>
@@ -242,46 +242,46 @@ export default function ScheduleManager({
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="Optional details for internal reference"
-                  className="w-full rounded-xl border border-stone-200 dark:border-neutral-800 bg-stone-50 dark:bg-neutral-950/80 px-3.5 py-2.5 text-sm text-stone-900 dark:text-neutral-100 placeholder:text-neutral-500 focus:border-amber-400/70 focus:outline-none"
+                  className="w-full rounded-xl border border-[#2A2A32] bg-[#141416] px-3.5 py-2.5 text-sm text-[#EAE6DF] placeholder:text-[#9E9EA8]/60 focus:border-[#D4AF37]/70 focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-semibold text-neutral-950 hover:bg-amber-300 transition-colors cursor-pointer disabled:opacity-60"
+                className="w-full rounded-xl bg-[#D4AF37] px-4 py-2.5 text-sm font-semibold text-[#141416] hover:bg-[#E5B94C] transition-colors cursor-pointer disabled:opacity-60"
               >
                 {isSubmitting ? 'Saving block...' : 'Block Time Window'}
               </button>
             </form>
           </section>
 
-          <section className="rounded-2xl border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 overflow-hidden">
-            <div className="flex items-center justify-between border-b border-stone-200 dark:border-neutral-800/80 px-6 py-4">
-              <h3 className="text-sm font-semibold text-stone-900 dark:text-neutral-100">
+          <section className="rounded-2xl border border-[#2A2A32] bg-[#1C1C21] overflow-hidden">
+            <div className="flex items-center justify-between border-b border-[#2A2A32] px-6 py-4">
+              <h3 className="text-sm font-semibold text-[#EAE6DF]">
                 Blocked Windows
               </h3>
-              <span className="text-xs text-stone-500 dark:text-neutral-500">
+              <span className="font-mono text-xs tabular-nums text-[#9E9EA8]">
                 {blocks.length} total
               </span>
             </div>
 
             {blocks.length === 0 ? (
-              <div className="px-6 py-8 text-center text-xs text-stone-500 dark:text-neutral-500">
+              <div className="px-6 py-8 text-center text-xs text-[#9E9EA8]">
                 No unavailable periods blocked.
               </div>
             ) : (
-              <ul className="divide-y divide-stone-200 dark:divide-neutral-800/80">
+              <ul className="divide-y divide-[#2A2A32]">
                 {blocks.map((block) => (
                   <li
                     key={block.id}
                     className="flex items-start justify-between gap-3 px-6 py-4"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-stone-900 dark:text-neutral-100">
+                      <p className="text-sm font-medium text-[#EAE6DF]">
                         {block.reason || 'Unavailable'}
                       </p>
-                      <p className="mt-1 text-xs text-amber-300/90">
+                      <p className="mt-1 font-mono text-xs text-[#FB7185]">
                         {formatColomboDateTime(block.starts_at)} &rarr;{' '}
                         {formatColomboDateTime(block.ends_at)}
                       </p>
@@ -290,7 +290,7 @@ export default function ScheduleManager({
                       type="button"
                       disabled={deletingId === block.id}
                       onClick={() => handleDeleteBlock(block.id)}
-                      className="shrink-0 rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-xs font-medium text-red-300 hover:bg-red-500/20 transition-colors cursor-pointer disabled:opacity-50"
+                      className="shrink-0 rounded-lg border border-[#FB7185]/30 bg-[#FB7185]/10 px-2.5 py-1 text-xs font-medium text-[#FB7185] hover:bg-[#FB7185]/20 transition-colors cursor-pointer disabled:opacity-50"
                     >
                       {deletingId === block.id ? '...' : 'Delete'}
                     </button>
@@ -303,27 +303,27 @@ export default function ScheduleManager({
 
         {/* Right Column: Upcoming Confirmed Shoots */}
         <div className="lg:col-span-7">
-          <section className="rounded-2xl border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 overflow-hidden">
-            <div className="flex items-center justify-between border-b border-stone-200 dark:border-neutral-800/80 px-6 py-4">
+          <section className="rounded-2xl border border-[#2A2A32] bg-[#1C1C21] overflow-hidden">
+            <div className="flex items-center justify-between border-b border-[#2A2A32] px-6 py-4">
               <div>
-                <h2 className="text-base font-semibold text-stone-900 dark:text-neutral-100">
+                <h2 className="text-base font-semibold text-[#EAE6DF]">
                   Upcoming Confirmed Shoots
                 </h2>
-                <p className="mt-0.5 text-xs text-stone-600 dark:text-neutral-400">
+                <p className="mt-0.5 text-xs text-[#9E9EA8]">
                   Chronological schedule in Asia/Colombo
                 </p>
               </div>
-              <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
+              <span className="inline-flex items-center rounded-full border border-[#34D399]/30 bg-[#34D399]/10 px-2.5 py-0.5 font-mono text-xs font-medium tabular-nums text-[#34D399]">
                 {confirmedShoots.length} confirmed
               </span>
             </div>
 
             {confirmedShoots.length === 0 ? (
-              <div className="px-6 py-12 text-center text-sm text-stone-500 dark:text-neutral-500">
+              <div className="px-6 py-12 text-center text-sm text-[#9E9EA8]">
                 No confirmed shoots scheduled yet.
               </div>
             ) : (
-              <ul className="divide-y divide-stone-200 dark:divide-neutral-800/80">
+              <ul className="divide-y divide-[#2A2A32]">
                 {confirmedShoots.map((shoot) => {
                   const startDisplay = formatColomboDateTime(
                     shoot.confirmed_start ?? shoot.requested_start
@@ -334,33 +334,33 @@ export default function ScheduleManager({
                   return (
                     <li
                       key={shoot.id}
-                      className="flex flex-col gap-3 px-6 py-5 sm:flex-row sm:items-center sm:justify-between hover:bg-neutral-800/25 transition-colors"
+                      className="flex flex-col gap-3 px-6 py-5 sm:flex-row sm:items-center sm:justify-between hover:bg-white/[0.02] transition-colors"
                     >
                       <div className="min-w-0 space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xs font-medium uppercase tracking-wider text-amber-400">
+                          <span className="text-xs font-medium uppercase tracking-wider text-[#D4AF37]">
                             {shoot.service_name}
                           </span>
-                          <span className="text-neutral-600">&bull;</span>
-                          <span className="text-xs text-stone-600 dark:text-neutral-400">
+                          <span className="text-[#9E9EA8]">&bull;</span>
+                          <span className="text-xs text-[#9E9EA8]">
                             {shoot.client_name}
                           </span>
                         </div>
-                        <p className="text-base font-semibold text-stone-900 dark:text-neutral-100">
+                        <p className="text-base font-semibold text-[#EAE6DF]">
                           {shoot.event_title ?? 'Confirmed Shoot'}
                         </p>
-                        <p className="text-xs text-stone-700 dark:text-neutral-300">
+                        <p className="font-mono text-xs text-[#EAE6DF]/90">
                           {startDisplay}
                           {endDisplay ? ` — ${endDisplay}` : ''}
                         </p>
-                        <p className="text-xs text-stone-600 dark:text-neutral-400">
+                        <p className="text-xs text-[#9E9EA8]">
                           Venue: {shoot.location}
                         </p>
                       </div>
 
                       <Link
                         href={`/admin/bookings/${shoot.id}`}
-                        className="shrink-0 self-start sm:self-center rounded-lg border border-stone-300 dark:border-neutral-700 bg-stone-100 dark:bg-neutral-950/70 px-3.5 py-2 text-xs font-medium text-amber-400 hover:border-amber-400/50 hover:bg-amber-400/10 transition-colors"
+                        className="shrink-0 self-start sm:self-center rounded-full border border-[#D4AF37]/60 bg-transparent px-4 py-1.5 text-xs font-medium text-[#EAE6DF] hover:bg-[#D4AF37]/10 transition-colors"
                       >
                         Open Booking &rarr;
                       </Link>

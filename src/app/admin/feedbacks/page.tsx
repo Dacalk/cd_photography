@@ -1,19 +1,13 @@
-import { Suspense } from 'react'
 import Link from 'next/link'
+import { Suspense } from 'react'
 import { redirect } from 'next/navigation'
+import { MessageSquarePlus } from 'lucide-react'
 import { createClient } from '@/app/lib/supabase/server'
 import { createAdminClient } from '@/app/lib/supabase/admin'
-import BrandLogo from '../../components/BrandLogo'
-import AdminNav from '../AdminNav'
 import PageLoader from '../../components/PageLoader'
 import FeedbacksManager, { type TestimonialRow } from './FeedbacksManager'
 
-async function signOut() {
-  'use server'
-  const serverSupabase = await createClient()
-  await serverSupabase.auth.signOut()
-  redirect('/login')
-}
+export const dynamic = 'force-dynamic'
 
 async function FeedbacksContent() {
   const supabase = await createClient()
@@ -48,71 +42,50 @@ async function FeedbacksContent() {
     created_at: row.created_at,
   }))
 
+  const hiddenCount = testimonials.filter((t) => !t.is_featured).length
+
   return (
-    <>
-      <header className="sticky top-0 z-20 border-b border-stone-200 dark:border-neutral-800/80 bg-white/90 dark:bg-neutral-950/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <Link
-              href="/"
-              aria-label="Charitha Dissanayaka Photography Home"
-            >
-              <BrandLogo />
-            </Link>
-            <div className="min-w-0">
-              <h1 className="truncate text-lg font-semibold tracking-tight text-stone-900 dark:text-neutral-100">
-                Studio Command Center
-              </h1>
-              <p className="truncate text-xs text-stone-600 dark:text-neutral-400">
-                Signed in as{' '}
-                <span className="text-stone-800 dark:text-neutral-200">{user.email}</span>
-              </p>
-            </div>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-3">
-            <Link
-              href="/"
-              className="hidden sm:inline-flex rounded-lg border border-stone-200 dark:border-neutral-800 px-3.5 py-2 text-xs font-medium text-stone-700 dark:text-neutral-300 hover:border-neutral-700 hover:text-neutral-100 transition-colors"
-            >
-              View Site
-            </Link>
-            <form action={signOut}>
-              <button
-                type="submit"
-                className="rounded-lg border border-stone-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 px-3.5 py-2 text-xs font-medium text-stone-800 dark:text-neutral-200 hover:border-amber-400/50 hover:text-amber-400 transition-colors cursor-pointer"
-              >
-                Sign Out
-              </button>
-            </form>
-          </div>
-        </div>
-      </header>
-
-      <AdminNav />
-
-      <main className="mx-auto max-w-6xl px-6 py-10 space-y-8">
+    <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-xs font-medium uppercase tracking-widest text-amber-400">
-            Client Stories
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-semibold tracking-tight text-[#EAE6DF]">
+              Client Feedbacks
+            </h1>
+            {hiddenCount > 0 ? (
+              <span className="inline-flex items-center rounded-full border border-[#FBBF24]/30 bg-[#FBBF24]/10 px-2.5 py-0.5 text-[11px] font-medium font-mono tabular-nums text-[#FBBF24]">
+                {hiddenCount} hidden
+              </span>
+            ) : (
+              <span className="inline-flex items-center rounded-full border border-[#34D399]/30 bg-[#34D399]/10 px-2.5 py-0.5 text-[11px] font-medium font-mono tabular-nums text-[#34D399]">
+                All published
+              </span>
+            )}
+          </div>
+          <p className="mt-1 text-sm text-[#9E9EA8]">
+            Moderate all incoming client testimonials from the review form and
+            control what appears on the landing showcase.
           </p>
-          <h2 className="mt-1 text-2xl font-semibold tracking-tight text-stone-900 dark:text-neutral-100">
-            Happy Client Feedbacks
-          </h2>
         </div>
 
-        <FeedbacksManager testimonials={testimonials} />
-      </main>
-    </>
+        <Link
+          href="/reviews"
+          className="inline-flex min-h-9 shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-[#2A2A32] bg-[#1C1C21] px-3.5 text-xs font-medium text-[#EAE6DF] transition-colors motion-reduce:transition-none hover:border-[#D4AF37]/50 hover:text-[#E5B94C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/70"
+        >
+          <MessageSquarePlus className="h-3.5 w-3.5 text-[#D4AF37]" aria-hidden="true" />
+          <span>Public Review Form</span>
+        </Link>
+      </div>
+
+      <FeedbacksManager testimonials={testimonials} />
+    </main>
   )
 }
 
 export default function AdminFeedbacksPage() {
   return (
-    <div className="min-h-screen bg-stone-50 dark:bg-neutral-950 text-stone-900 dark:text-neutral-100">
-      <Suspense fallback={<PageLoader label="Loading client feedbacks..." />}>
-        <FeedbacksContent />
-      </Suspense>
-    </div>
+    <Suspense fallback={<PageLoader label="Loading client feedbacks..." />}>
+      <FeedbacksContent />
+    </Suspense>
   )
 }

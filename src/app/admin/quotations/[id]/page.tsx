@@ -1,15 +1,14 @@
 import { Suspense } from 'react'
-import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/app/lib/supabase/server'
 import { createAdminClient } from '@/app/lib/supabase/admin'
-import BrandLogo from '@/app/components/BrandLogo'
 import PageLoader from '@/app/components/PageLoader'
-import AdminNav from '../../AdminNav'
 import QuotationEditor, {
   type StandaloneQuotationRecord,
 } from './QuotationEditor'
 import type { StandaloneQuoteLineItem } from '../actions'
+
+export const dynamic = 'force-dynamic'
 
 interface QuotationDetailPageProps {
   params: Promise<{ id: string }>
@@ -69,26 +68,9 @@ async function QuotationDetailContent({ params }: QuotationDetailPageProps) {
   }
 
   return (
-    <>
-      <header className="sticky top-0 z-20 border-b border-stone-200 dark:border-neutral-800/80 bg-white/90 dark:bg-neutral-950/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <Link href="/" aria-label="Charitha Dissanayaka Photography Home">
-              <BrandLogo />
-            </Link>
-            <h1 className="truncate text-lg font-semibold tracking-tight text-stone-900 dark:text-neutral-100">
-              Quotation Builder &bull; {record.quotation_number}
-            </h1>
-          </div>
-        </div>
-      </header>
-
-      <AdminNav />
-
-      <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
-        <QuotationEditor initialData={record} />
-      </main>
-    </>
+    <main className="mx-auto w-full max-w-7xl px-4 sm:px-6 py-6">
+      <QuotationEditor initialData={record} />
+    </main>
   )
 }
 
@@ -96,10 +78,8 @@ export default function QuotationDetailPage({
   params,
 }: QuotationDetailPageProps) {
   return (
-    <div className="min-h-screen bg-stone-50 dark:bg-neutral-950 text-stone-900 dark:text-neutral-100">
-      <Suspense fallback={<PageLoader label="Loading quotation..." />}>
-        <QuotationDetailContent params={params} />
-      </Suspense>
-    </div>
+    <Suspense fallback={<PageLoader label="Loading quotation..." />}>
+      <QuotationDetailContent params={params} />
+    </Suspense>
   )
 }
