@@ -27,13 +27,29 @@ function formatLkr(amount: number) {
   return `LKR ${Math.max(0, Math.round(amount)).toLocaleString('en-US')}`;
 }
 
-export default function PayBalanceClient() {
+interface StudioBankDetails {
+  bank_name: string;
+  account_name: string;
+  account_number: string;
+  branch_name: string | null;
+}
+
+export default function PayBalanceClient({
+  bankDetails,
+}: {
+  bankDetails?: StudioBankDetails | null;
+}) {
+  const bankName = bankDetails?.bank_name || 'Bank of Ceylon (BOC)';
+  const accountName = bankDetails?.account_name || 'D M C D B DISSANAYAKA';
+  const accountNumber = bankDetails?.account_number || '84729105';
+  const branchName = bankDetails?.branch_name || 'Rikillagaskada';
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [bookingRef, setBookingRef] = useState('');
   const [contact, setContact] = useState('');
   const [booking, setBooking] = useState<BookingSummary | null>(null);
 
   const [transferRef, setTransferRef] = useState('');
+  const [depositedAmount, setDepositedAmount] = useState('');
   const [slip, setSlip] = useState<File | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
@@ -67,6 +83,9 @@ export default function PayBalanceClient() {
       }
 
       setBooking(data.booking);
+      if (data.booking?.remainingBalance > 0) {
+        setDepositedAmount(String(Math.round(data.booking.remainingBalance)));
+      }
       setStep(2);
     } catch {
       setError('Network error while checking your booking.');
@@ -87,6 +106,11 @@ export default function PayBalanceClient() {
 
   const handleSubmitSlip = async () => {
     if (!booking) return;
+    const parsedAmount = Number(depositedAmount);
+    if (!depositedAmount.trim() || !Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+      setError('Please enter a valid Deposited Amount (LKR) greater than 0.');
+      return;
+    }
     if (!slip) {
       setError('Please attach your bank transfer receipt before submitting.');
       return;
@@ -99,7 +123,8 @@ export default function PayBalanceClient() {
       const formData = new FormData();
       formData.append('bookingId', booking.id);
       formData.append('bookingRef', booking.bookingRef);
-      formData.append('amount', String(booking.remainingBalance));
+      formData.append('depositedAmount', String(parsedAmount));
+      formData.append('amount', String(parsedAmount));
       formData.append('transferRef', transferRef.trim());
       formData.append('paymentSlip', slip);
 
@@ -229,24 +254,11 @@ export default function PayBalanceClient() {
               </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
-                <span>Sample:</span>
-                {['CDP-2026-014', 'CDP-2026-021'].map((sample) => (
-                  <button
-                    key={sample}
-                    type="button"
-                    onClick={() => setBookingRef(sample)}
-                    className="rounded border border-white/10 bg-[#141417] px-2.5 py-1 font-mono text-[11px] text-zinc-300 hover:border-[#D4AF37]/50"
-                  >
-                    {sample}
-                  </button>
-                ))}
-              </div>
+            <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
               <button
                 type="submit"
                 disabled={loading}
-                className="rounded-full bg-[#D4AF37] px-6 py-2.5 text-xs font-bold text-[#141417] transition hover:bg-[#e0c053] disabled:opacity-60"
+                className="rounded-full bg-[#D4AF37] px-6 py-2.5 text-xs font-bold text-[#141417] transition hover:bg-[#e0c053] disabled:opacity-60 cursor-pointer"
               >
                 {loading ? 'Searching...' : 'Find Booking'}
               </button>
@@ -313,10 +325,10 @@ export default function PayBalanceClient() {
               </p>
               <div className="divide-y divide-white/10 rounded-xl border border-white/10 bg-[#141417]">
                 {[
-                  { key: 'bank', label: 'Bank Name', value: 'Bank of Ceylon (BOC)' },
-                  { key: 'name', label: 'Account Name', value: 'D M C D B DISSANAYAKA' },
-                  { key: 'acc', label: 'Account Number', value: '84729105', highlight: true },
-                  { key: 'branch', label: 'Branch', value: 'Rikillagaskada' },
+                  { key: 'bank', label: 'Bank Name', value: bankName },
+                  { key: 'name', label: 'Account Name', value: accountName },
+                  { key: 'acc', label: 'Account Number', value: accountNumber, highlight: true },
+                  { key: 'branch', label: 'Branch', value: branchName },
                 ].map((row) => (
                   <div key={row.key} className="flex items-center justify-between px-4 py-3">
                     <div>
@@ -389,7 +401,35 @@ export default function PayBalanceClient() {
                 <span className="text-zinc-500">·</span>
                 <span className="font-semibold text-white">{booking.clientName}</span>
               </div>
-              <span className="font-mono text-zinc-400">BOC Acct #84729105</span>
+              <span className="font-mono text-zinc-400">
+                {bankName} · Acct #{accountNumber}
+              </span>
+            </div>
+
+            <div className="mt-5">
+              <label
+                htmlFor="balance-deposited-amount"
+                className="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400"
+              >
+                Deposited Amount (LKR) *
+              </label>
+              <input
+                id="balance-deposited-amount"
+                type="number"
+                min="1"
+                step="1"
+                required
+                value={depositedAmount}
+                onChange={(e) => {
+                  setDepositedAmount(e.target.value);
+                  if (error) setError(null);
+                }}
+                placeholder="e.g., 6500"
+                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#141417] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-[#D4AF37] focus:outline-none tabular-nums"
+              />
+              <p className="mt-1.5 text-[11px] text-zinc-400">
+                This amount will be reviewed and verified by the studio before being deducted from your remaining balance.
+              </p>
             </div>
 
             <button

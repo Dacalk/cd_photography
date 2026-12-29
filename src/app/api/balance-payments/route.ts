@@ -33,7 +33,7 @@ export async function GET(req: Request) {
       clients ( full_name, email, phone ),
       services ( name ),
       quotations ( id, total, deposit_required, created_at ),
-      payments ( id, amount, paid_at )
+      payments ( id, amount, paid_at, notes )
     `;
 
     const query = admin.from('bookings').select(baseSelect);
@@ -76,7 +76,19 @@ export async function GET(req: Request) {
 
     const paymentRows = Array.isArray(booking.payments) ? booking.payments : [];
     const totalFee = Number(latestQuote?.total ?? 0);
-    const advancePaid = paymentRows.reduce((sum, row) => sum + Number(row.amount ?? 0), 0);
+    // Only count verified payments (exclude pending_verification and rejected)
+    let advancePaid = 0;
+    let pendingReview = 0;
+    for (const row of paymentRows) {
+      const notes = String((row as { notes?: string | null }).notes ?? '').toLowerCase();
+      if (notes.includes('status: pending_verification')) {
+        pendingReview += Number(row.amount ?? 0);
+      } else if (notes.includes('status: rejected')) {
+        continue;
+      } else {
+        advancePaid += Number(row.amount ?? 0);
+      }
+    }
     const remainingBalance = Math.max(0, totalFee - advancePaid);
 
     const refMatch = String(booking.requirements ?? '').match(/Ref:\s*([A-Z0-9-]+)/i);
@@ -93,6 +105,7 @@ export async function GET(req: Request) {
         eventDate: booking.requested_start ?? null,
         totalFee,
         advancePaid,
+        pendingReview,
         remainingBalance,
       },
     });
@@ -109,7 +122,8 @@ export async function POST(req: Request) {
     const formData = await req.formData();
     const bookingId = String(formData.get('bookingId') ?? '').trim();
     const bookingRef = String(formData.get('bookingRef') ?? '').trim().toUpperCase();
-    const amount = Number(formData.get('amount') ?? 0);
+    const rawDeposited = formData.get('depositedAmount') ?? formData.get('amount') ?? 0;
+    const amount = Number(rawDeposited);
     const transferRef = String(formData.get('transferRef') ?? '').trim() || null;
     const slip = formData.get('paymentSlip') as File | null;
 

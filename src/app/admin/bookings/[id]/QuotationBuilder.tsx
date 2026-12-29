@@ -13,6 +13,10 @@ import {
   type PaymentMethod,
   type PaymentType,
 } from '../../finance/actions'
+import {
+  getPaymentVerificationStatus,
+  isVerifiedPayment,
+} from '@/app/lib/payment-status'
 
 export interface BookingDetailData {
   id: string
@@ -216,7 +220,9 @@ export default function QuotationBuilder({
   const [isRecordingPayment, setIsRecordingPayment] = useState(false)
 
   const totalQuoted = quotation ? quotation.total_amount : 0
-  const totalPaid = payments.reduce((sum, p) => sum + p.amount, 0)
+  const totalPaid = payments
+    .filter((p) => isVerifiedPayment(p.notes))
+    .reduce((sum, p) => sum + p.amount, 0)
   const remainingBalance = Math.max(0, totalQuoted - totalPaid)
 
   const subtotal = items.reduce((sum, item) => {
@@ -1058,30 +1064,51 @@ export default function QuotationBuilder({
                   Payment History
                 </h3>
                 <ul className="divide-y divide-white/10 rounded-xl border border-white/10 bg-[#141417]">
-                  {payments.map((payment) => (
-                    <li
-                      key={payment.id}
-                      className="flex items-center justify-between gap-3 px-4 py-3 text-xs"
-                    >
-                      <div>
-                        <p className="font-medium text-neutral-200 capitalize">
-                          {payment.notes
-                            ? payment.notes.replace('Payment type: ', '')
-                            : 'Payment'}{' '}
-                          &bull; {payment.payment_method.replaceAll('_', ' ')}
-                        </p>
-                        <p className="text-neutral-500">
-                          {formatColomboDisplay(payment.paid_at)}
-                          {payment.reference_no
-                            ? ` • Ref: ${payment.reference_no}`
-                            : ''}
-                        </p>
-                      </div>
-                      <span className="font-semibold text-emerald-300 whitespace-nowrap">
-                        {formatLkr(payment.amount)}
-                      </span>
-                    </li>
-                  ))}
+                  {payments.map((payment) => {
+                    const status = getPaymentVerificationStatus(payment.notes)
+                    const amountClass =
+                      status === 'verified'
+                        ? 'text-emerald-300'
+                        : status === 'pending_verification'
+                          ? 'text-[#D4AF37]'
+                          : 'text-red-400/80 line-through'
+                    return (
+                      <li
+                        key={payment.id}
+                        className="flex items-center justify-between gap-3 px-4 py-3 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="font-medium text-neutral-200 capitalize">
+                              {payment.notes
+                                ? payment.notes.replace('Payment type: ', '')
+                                : 'Payment'}{' '}
+                              &bull; {payment.payment_method.replaceAll('_', ' ')}
+                            </p>
+                            {status === 'pending_verification' && (
+                              <span className="rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-2 py-0.5 font-mono text-[10px] uppercase text-[#D4AF37]">
+                                Pending Verification
+                              </span>
+                            )}
+                            {status === 'rejected' && (
+                              <span className="rounded-full border border-red-500/30 bg-red-500/10 px-2 py-0.5 font-mono text-[10px] uppercase text-red-400">
+                                Rejected
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-neutral-500">
+                            {formatColomboDisplay(payment.paid_at)}
+                            {payment.reference_no
+                              ? ` • Ref: ${payment.reference_no}`
+                              : ''}
+                          </p>
+                        </div>
+                        <span className={`font-semibold whitespace-nowrap tabular-nums ${amountClass}`}>
+                          {formatLkr(payment.amount)}
+                        </span>
+                      </li>
+                    )
+                  })}
                 </ul>
               </div>
             )}

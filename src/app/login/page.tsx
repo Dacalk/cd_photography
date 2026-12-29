@@ -2,29 +2,40 @@ import LoginClient from '@/components/LoginClient'
 import { createClient } from '@/app/lib/supabase/server'
 import { resolveGalleryImageUrl } from '@/app/lib/gallery'
 
+export interface LoginSlide {
+  url: string
+  alt: string
+  title?: string | null
+  caption?: string | null
+}
+
 export default async function LoginPage() {
-  let coverImageUrl: string | null = null
-  let coverAlt = 'Charitha Dissanayaka Photography'
+  const slides: LoginSlide[] = []
 
   try {
     const supabase = await createClient()
-    const { data: latest } = await supabase
+    const { data: photos } = await supabase
       .from('gallery_photos')
       .select('image_url, storage_path, title, caption')
       .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle()
+      .limit(12)
 
-    if (latest) {
-      const resolved = resolveGalleryImageUrl(supabase, latest.image_url, latest.storage_path)
-      if (resolved) {
-        coverImageUrl = resolved
-        coverAlt = latest.title || latest.caption || 'Charitha Dissanayaka Photography'
+    if (photos && photos.length > 0) {
+      for (const photo of photos) {
+        const resolved = resolveGalleryImageUrl(supabase, photo.image_url, photo.storage_path)
+        if (resolved) {
+          slides.push({
+            url: resolved,
+            alt: photo.title || photo.caption || 'Charitha Dissanayaka Photography',
+            title: photo.title ?? null,
+            caption: photo.caption ?? null,
+          })
+        }
       }
     }
   } catch {
     // Gracefully fall back to the atmospheric studio gradient backdrop
   }
 
-  return <LoginClient coverImageUrl={coverImageUrl} coverAlt={coverAlt} />
+  return <LoginClient slides={slides} />
 }

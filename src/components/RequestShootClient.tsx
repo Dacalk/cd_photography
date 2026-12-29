@@ -2,12 +2,21 @@
 
 import { useState, useRef } from 'react';
 import Link from 'next/link';
+import { CustomDatePicker, CustomTimePicker } from './DateTimePickers';
 
 type SessionCategory = 'Graduation Shoot' | 'Event' | 'Birthday' | 'Portrait';
 type GraduationTier = 'Individual' | 'Couple' | 'Group';
 
+interface StudioBankDetails {
+  bank_name: string;
+  account_name: string;
+  account_number: string;
+  branch_name: string | null;
+}
+
 interface RequestShootClientProps {
   initialUnavailableDates: string[];
+  bankDetails?: StudioBankDetails | null;
 }
 
 const SESSION_OPTIONS: {
@@ -125,7 +134,12 @@ function readPrefill(): {
 
 export default function RequestShootClient({
   initialUnavailableDates,
+  bankDetails,
 }: RequestShootClientProps) {
+  const bankName = bankDetails?.bank_name || 'Bank of Ceylon';
+  const accountName = bankDetails?.account_name || 'D M C D B DISSANAYAKA';
+  const accountNumber = bankDetails?.account_number || '84729105';
+  const branchName = bankDetails?.branch_name || 'Rikillagaskada';
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
   const [sessionCategory, setSessionCategory] = useState<SessionCategory>(
     () => readPrefill().category ?? 'Graduation Shoot'
@@ -142,6 +156,7 @@ export default function RequestShootClient({
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [paymentSlip, setPaymentSlip] = useState<File | null>(null);
+  const [depositedAmount, setDepositedAmount] = useState('');
 
   const [copiedAcc, setCopiedAcc] = useState(false);
   const [copiedRef, setCopiedRef] = useState(false);
@@ -152,7 +167,7 @@ export default function RequestShootClient({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleCopyAccount = async () => {
-    await navigator.clipboard.writeText('84729105');
+    await navigator.clipboard.writeText(accountNumber);
     setCopiedAcc(true);
     setTimeout(() => setCopiedAcc(false), 2000);
   };
@@ -192,6 +207,13 @@ export default function RequestShootClient({
       setError('Please fill in your full name, email address, and phone number.');
       return;
     }
+    if (paymentSlip) {
+      const amt = Number(depositedAmount);
+      if (!depositedAmount.trim() || !Number.isFinite(amt) || amt <= 0) {
+        setError('Please enter a valid Deposited Amount (LKR) greater than 0 for your attached slip.');
+        return;
+      }
+    }
     setError(null);
     setStep(4);
   };
@@ -216,6 +238,7 @@ export default function RequestShootClient({
       formData.append('phone', phone.trim());
       if (paymentSlip) {
         formData.append('paymentSlip', paymentSlip);
+        formData.append('depositedAmount', depositedAmount.trim());
       }
 
       const res = await fetch('/api/shoot-requests', {
@@ -572,25 +595,36 @@ export default function RequestShootClient({
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                <label
+                  htmlFor="preferred-date"
+                  className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-zinc-400"
+                >
                   Preferred Date
                 </label>
-                <input
-                  type="date"
+                <CustomDatePicker
+                  id="preferred-date"
                   value={preferredDate}
-                  onChange={(e) => setPreferredDate(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#141417] px-3.5 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                  onChange={(nextDate) => {
+                    setPreferredDate(nextDate);
+                    if (error) setError(null);
+                  }}
+                  unavailableDates={initialUnavailableDates}
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                <label
+                  htmlFor="preferred-time"
+                  className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-zinc-400"
+                >
                   Preferred Start Time (IST / +05:30)
                 </label>
-                <input
-                  type="time"
+                <CustomTimePicker
+                  id="preferred-time"
                   value={preferredTime}
-                  onChange={(e) => setPreferredTime(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#141417] px-3.5 py-2.5 text-sm text-white focus:border-[#D4AF37] focus:outline-none"
+                  onChange={(nextTime) => {
+                    setPreferredTime(nextTime);
+                    if (error) setError(null);
+                  }}
                 />
               </div>
             </div>
@@ -693,12 +727,12 @@ export default function RequestShootClient({
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#141417] p-4">
               <div>
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-[#D4AF37]">
-                  Bank of Ceylon · Deposit Details
+                  {bankName} · Deposit Details
                 </p>
-                <p className="mt-1 text-sm font-bold text-white">D M C D B DISSANAYAKA</p>
+                <p className="mt-1 text-sm font-bold text-white">{accountName}</p>
                 <p className="text-xs text-zinc-400">
-                  Branch: Rikillagaskada · Acc:{' '}
-                  <span className="font-mono text-zinc-200">84729105</span>
+                  Branch: {branchName} · Acc:{' '}
+                  <span className="font-mono text-zinc-200">{accountNumber}</span>
                 </p>
               </div>
               <button
@@ -742,6 +776,33 @@ export default function RequestShootClient({
                 onChange={handleFileChange}
                 className="hidden"
               />
+            </div>
+
+            {/* Deposited Amount (LKR) */}
+            <div className="mt-5">
+              <label
+                htmlFor="deposited-amount"
+                className="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400"
+              >
+                Deposited Amount (LKR){paymentSlip ? ' *' : ' (Optional)'}
+              </label>
+              <input
+                id="deposited-amount"
+                type="number"
+                min="1"
+                step="1"
+                required={Boolean(paymentSlip)}
+                value={depositedAmount}
+                onChange={(e) => {
+                  setDepositedAmount(e.target.value);
+                  if (error) setError(null);
+                }}
+                placeholder="e.g., 10000"
+                className="mt-2 w-full rounded-xl border border-white/10 bg-[#141417] px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/25 transition-all"
+              />
+              <p className="mt-1.5 text-[11px] text-zinc-400">
+                This amount will be reviewed and verified by the studio before being deducted from your package price.
+              </p>
             </div>
 
             <div className="mt-7 flex items-center justify-between border-t border-white/10 pt-5">
@@ -801,11 +862,12 @@ export default function RequestShootClient({
                 {
                   title: 'Payment Slip Attachment',
                   editStep: 3 as const,
-                  lines: [
-                    paymentSlip
-                      ? `${paymentSlip.name} (${(paymentSlip.size / (1024 * 1024)).toFixed(2)} MB)`
-                      : 'No slip attached (optional)',
-                  ],
+                  lines: paymentSlip
+                    ? [
+                        `${paymentSlip.name} (${(paymentSlip.size / (1024 * 1024)).toFixed(2)} MB)`,
+                        `Claimed Deposit: LKR ${Number(depositedAmount || 0).toLocaleString('en-LK')}`,
+                      ]
+                    : ['No slip attached (optional)'],
                 },
               ].map((block) => (
                 <div

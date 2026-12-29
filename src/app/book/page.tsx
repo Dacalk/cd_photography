@@ -24,15 +24,29 @@ function expandDateRange(startsAt: string, endsAt: string): string[] {
 
 export default async function BookPage() {
   let unavailableDates: string[] = [];
+  let bankDetails: {
+    bank_name: string;
+    account_name: string;
+    account_number: string;
+    branch_name: string | null;
+  } | null = null;
 
   try {
     const supabase = await createClient();
     const todayIso = new Date().toISOString();
-    const { data } = await supabase
-      .from('availability_blocks')
-      .select('starts_at, ends_at')
-      .gte('ends_at', todayIso)
-      .order('starts_at', { ascending: true });
+    const [{ data }, { data: settings }] = await Promise.all([
+      supabase
+        .from('availability_blocks')
+        .select('starts_at, ends_at')
+        .gte('ends_at', todayIso)
+        .order('starts_at', { ascending: true }),
+      supabase
+        .from('studio_settings')
+        .select('bank_name, account_name, account_number, branch_name')
+        .order('updated_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+    ]);
 
     const dateSet = new Set<string>();
     for (const row of data ?? []) {
@@ -41,6 +55,15 @@ export default async function BookPage() {
       }
     }
     unavailableDates = Array.from(dateSet).sort();
+
+    if (settings?.account_number) {
+      bankDetails = {
+        bank_name: settings.bank_name,
+        account_name: settings.account_name,
+        account_number: settings.account_number,
+        branch_name: settings.branch_name ?? null,
+      };
+    }
   } catch (err) {
     console.error('Load unavailable dates error:', err);
   }
@@ -48,7 +71,10 @@ export default async function BookPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#141417] text-white">
       <SiteHeader />
-      <RequestShootClient initialUnavailableDates={unavailableDates} />
+      <RequestShootClient
+        initialUnavailableDates={unavailableDates}
+        bankDetails={bankDetails}
+      />
       <SiteFooter />
     </div>
   );
