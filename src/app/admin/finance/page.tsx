@@ -1,6 +1,14 @@
 import { Suspense } from 'react'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/app/lib/supabase/server'
+import {
+  extractSlipPath,
+  getPaymentVerificationStatus,
+  isVerifiedPayment,
+} from '@/app/lib/payment-status'
+import PendingSlipReviews, {
+  type PendingSlipItem,
+} from '@/components/PendingSlipReviews'
 import PageLoader from '../../components/PageLoader'
 import FinanceManager, {
   type ExpenseLedgerRow,
@@ -63,10 +71,12 @@ async function FinanceContent() {
   const payments: PaymentLedgerRow[] = (paymentsResult.data ?? []).map(
     (row) => {
       const amountNum = Number(row.amount ?? 0)
-      paidByBooking.set(
-        row.booking_id,
-        (paidByBooking.get(row.booking_id) ?? 0) + amountNum
-      )
+      if (isVerifiedPayment(row.notes)) {
+        paidByBooking.set(
+          row.booking_id,
+          (paidByBooking.get(row.booking_id) ?? 0) + amountNum
+        )
+      }
       const bookingRel = extractFirst(
         row.bookings as
           | {
@@ -100,7 +110,9 @@ async function FinanceContent() {
     }
   )
 
-  const totalIncome = payments.reduce((sum, p) => sum + p.amount, 0)
+  const totalIncome = payments
+    .filter((p) => isVerifiedPayment(p.notes))
+    .reduce((sum, p) => sum + p.amount, 0)
   const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0)
   const netProfit = totalIncome - totalExpenses
 
@@ -174,6 +186,26 @@ async function FinanceContent() {
           </div>
         ))}
       </section>
+
+      <PendingSlipReviews
+        items={payments
+          .filter((p) => getPaymentVerificationStatus(p.notes) === 'pending_verification')
+          .map(
+            (p): PendingSlipItem => ({
+              id: p.id,
+              booking_id: p.booking_id,
+              booking_label: p.booking_label,
+              client_name: p.client_name,
+              amount: p.amount,
+              payment_type: String(p.notes ?? '').toLowerCase().includes('payment type: deposit')
+                ? 'Deposit'
+                : 'Balance',
+              reference_no: p.reference_no,
+              slip_path: extractSlipPath(p.notes),
+              paid_at: p.paid_at,
+            })
+          )}
+      />
 
       <FinanceManager expenses={expenses} payments={payments} />
     </main>

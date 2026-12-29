@@ -63,12 +63,23 @@ export async function POST(req: Request) {
     const email = String(formData.get('email') ?? '').trim();
     const phone = String(formData.get('phone') ?? '').trim();
     const slip = formData.get('paymentSlip') as File | null;
+    const rawDepositedAmount = String(formData.get('depositedAmount') ?? '').trim();
+    const depositedAmount = rawDepositedAmount ? Number(rawDepositedAmount) : 0;
 
     if (!preferredDate || !venue || !fullName || !email || !phone) {
       return NextResponse.json(
         { error: 'Please complete all required booking details.' },
         { status: 400 }
       );
+    }
+
+    if (slip && slip.size > 0) {
+      if (!rawDepositedAmount || !Number.isFinite(depositedAmount) || depositedAmount <= 0) {
+        return NextResponse.json(
+          { error: 'Please enter a valid Deposited Amount (LKR) greater than 0.' },
+          { status: 400 }
+        );
+      }
     }
 
     const refSuffix = preferredDate.replaceAll('-', '').slice(4) || String(Date.now()).slice(-4);
@@ -157,6 +168,7 @@ export async function POST(req: Request) {
       packageTier ? `Package: ${packageTier}` : null,
       university ? `University: ${university}` : null,
       paymentSlipPath ? `Slip: ${paymentSlipPath}` : null,
+      depositedAmount > 0 ? `Claimed Deposit: LKR ${depositedAmount}` : null,
     ].filter(Boolean);
 
     const formattedRequirements = `[${metaParts.join(' | ')}]\n\n${details || 'No additional notes'}`;
@@ -180,12 +192,28 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: insertError.message }, { status: 500 });
     }
 
+    // Record client-claimed deposit as pending_verification (not counted toward revenue until verified)
+    if (bookingRow?.id && paymentSlipPath && depositedAmount > 0) {
+      await admin.from('payments').insert({
+        booking_id: bookingRow.id,
+        amount: depositedAmount,
+        payment_method: 'bank_transfer',
+        notes: [
+          'Payment type: deposit',
+          'Status: pending_verification',
+          `Slip: ${paymentSlipPath}`,
+        ].join(' | '),
+        paid_at: new Date().toISOString(),
+      });
+    }
+
     return NextResponse.json(
       {
         bookingRef,
         bookingId: bookingRow?.id ?? null,
         paymentSlipName: slip && slip.size > 0 ? slip.name : null,
         paymentSlipPath,
+        depositedAmount: depositedAmount > 0 ? depositedAmount : null,
       },
       { status: 201 }
     );

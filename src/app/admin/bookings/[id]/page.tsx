@@ -172,13 +172,21 @@ async function BookingDetailContent({ params }: BookingDetailPageProps) {
   }
 
   let paymentSlipUrl: string | null = null
-  const slipMatch = rawBooking.requirements?.match(
-    /Payment Slip Path:\s*([^\r\n]+)/
+  const legacySlipMatch = rawBooking.requirements?.match(
+    /Payment Slip Path:\s*([^\r\n]+)/i
   )
-  if (slipMatch?.[1]) {
+  const modernSlipMatch = rawBooking.requirements?.match(
+    /Slip:\s*([^|\r\n\]]+)/i
+  )
+  if (modernSlipMatch?.[1]) {
+    const { data: signedData } = await admin.storage
+      .from('booking-slips')
+      .createSignedUrl(modernSlipMatch[1].trim(), 3600)
+    paymentSlipUrl = signedData?.signedUrl ?? null
+  } else if (legacySlipMatch?.[1]) {
     const { data: signedData } = await admin.storage
       .from('payment-slips')
-      .createSignedUrl(slipMatch[1].trim(), 3600)
+      .createSignedUrl(legacySlipMatch[1].trim(), 3600)
     paymentSlipUrl = signedData?.signedUrl ?? null
   }
 

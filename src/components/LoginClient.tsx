@@ -1,18 +1,27 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react'
 import { createClient } from '@/app/lib/supabase/client'
 import BrandLogo from '@/app/components/BrandLogo'
 
+interface LoginSlide {
+  url: string
+  alt: string
+  title?: string | null
+  caption?: string | null
+}
+
 interface LoginClientProps {
+  slides?: LoginSlide[]
   coverImageUrl?: string | null
   coverAlt?: string
 }
 
 export default function LoginClient({
+  slides = [],
   coverImageUrl,
   coverAlt = 'Charitha Dissanayaka Photography',
 }: LoginClientProps) {
@@ -22,6 +31,23 @@ export default function LoginClient({
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
+
+  const resolvedSlides: LoginSlide[] =
+    slides.length > 0
+      ? slides
+      : coverImageUrl
+        ? [{ url: coverImageUrl, alt: coverAlt, title: null, caption: null }]
+        : []
+
+  const [activeIndex, setActiveIndex] = useState(0)
+
+  useEffect(() => {
+    if (resolvedSlides.length <= 1) return
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % resolvedSlides.length)
+    }, 3000)
+    return () => window.clearInterval(timer)
+  }, [resolvedSlides.length])
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -50,15 +76,20 @@ export default function LoginClient({
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#F5F3EE] text-[#141416] dark:bg-[#141416] dark:text-neutral-100 flex flex-col lg:flex-row relative overflow-hidden transition-colors">
+    <div className="min-h-screen lg:h-screen w-full bg-[#F5F3EE] text-[#141416] dark:bg-[#141416] dark:text-neutral-100 flex flex-col lg:flex-row relative overflow-hidden transition-colors">
       {/* Left Editorial Photography Showcase (~55% desktop, hidden on mobile, always dark-scrimmed) */}
-      <aside className="always-dark hidden lg:flex lg:w-[55%] relative overflow-hidden select-none bg-[#111113]">
-        {coverImageUrl ? (
-          <img
-            src={coverImageUrl}
-            alt={coverAlt}
-            className="login-ken-burns absolute inset-0 h-full w-full object-cover object-center"
-          />
+      <aside className="always-dark hidden lg:flex lg:w-[55%] lg:h-full relative overflow-hidden select-none bg-[#111113]">
+        {resolvedSlides.length > 0 ? (
+          resolvedSlides.map((slide, idx) => (
+            <img
+              key={`${slide.url}-${idx}`}
+              src={slide.url}
+              alt={slide.alt}
+              className={`login-ken-burns absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-700 ease-in-out ${
+                idx === activeIndex ? 'opacity-100' : 'opacity-0 pointer-events-none'
+              }`}
+            />
+          ))
         ) : (
           <div
             aria-hidden="true"
@@ -106,7 +137,7 @@ export default function LoginClient({
       </aside>
 
       {/* Right Authentication Panel (~45% desktop, full width mobile, theme-aware) */}
-      <main className="flex-1 lg:w-[45%] flex flex-col justify-between min-h-screen px-6 py-10 sm:px-10 lg:px-14 xl:px-20 relative overflow-hidden bg-[#F5F3EE] dark:bg-[#141416] transition-colors">
+      <main className="flex-1 lg:w-[45%] flex flex-col justify-between min-h-screen lg:min-h-0 lg:h-full px-6 py-8 sm:px-10 lg:px-14 xl:px-20 relative overflow-hidden lg:overflow-y-auto bg-[#F5F3EE] dark:bg-[#141416] transition-colors">
         {/* Subtle low-opacity radial champagne-gold ambient glow */}
         <div
           aria-hidden="true"
