@@ -363,7 +363,7 @@ export async function getSignedPaymentSlipUrl(
   const admin = createAdminClient()
   const { data, error } = await admin.storage
     .from('booking-slips')
-    .createSignedUrl(cleanPath, 60 * 15)
+    .createSignedUrl(cleanPath, 60)
 
   if (error || !data?.signedUrl) {
     return { url: null, error: error?.message ?? 'Could not sign slip URL.' }

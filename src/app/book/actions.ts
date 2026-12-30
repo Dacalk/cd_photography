@@ -375,7 +375,7 @@ export async function submitBookingRequest(
 
         const { data: signedData } = await supabase.storage
           .from(bucketName)
-          .createSignedUrl(storagePath, 60 * 60 * 24 * 7)
+          .createSignedUrl(storagePath, 60)
         slipSignedUrl = signedData?.signedUrl ?? null
       }
     }
