@@ -181,12 +181,12 @@ async function BookingDetailContent({ params }: BookingDetailPageProps) {
   if (modernSlipMatch?.[1]) {
     const { data: signedData } = await admin.storage
       .from('booking-slips')
-      .createSignedUrl(modernSlipMatch[1].trim(), 3600)
+      .createSignedUrl(modernSlipMatch[1].trim(), 60)
     paymentSlipUrl = signedData?.signedUrl ?? null
   } else if (legacySlipMatch?.[1]) {
     const { data: signedData } = await admin.storage
       .from('payment-slips')
-      .createSignedUrl(legacySlipMatch[1].trim(), 3600)
+      .createSignedUrl(legacySlipMatch[1].trim(), 60)
     paymentSlipUrl = signedData?.signedUrl ?? null
   }
 
